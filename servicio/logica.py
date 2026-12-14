@@ -14,7 +14,7 @@ from src.agente import (DIAS_AVISO_VENCIMIENTO, EQUIPOS, TRABAJADORES, dias_para
 
 
 class NoEncontrado(Exception):
-    """El código pedido no existe en los datos simulados (la capa HTTP lo convierte en 404)."""
+    """El código pedido no existe en los datos simulados (servicio/errores.py lo convierte en 404)."""
 
 
 _preparado = False

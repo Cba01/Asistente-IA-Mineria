@@ -10,6 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 PREGUNTA_EJEMPLO = "¿Qué debo hacer antes de cambiar un rodillo de la correa?"
 
+# Formato de los códigos de los datos simulados. Se aceptan en minúscula (ct-02) y la
+# lógica los normaliza. Un código con otro formato es un 422; uno con el formato
+# correcto que no existe es un 404.
+PATRON_EQUIPO = r"^[A-Za-z]{2}-\d{2}$"
+PATRON_TRABAJADOR = r"^[Tt]-\d{4}$"
+
 
 class Consulta(BaseModel):
     # Quita los espacios de los bordes ANTES de validar: "   " queda vacía y se rechaza con 422,
@@ -17,9 +23,10 @@ class Consulta(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     pregunta: str = Field(
-        min_length=1,
+        min_length=3,
         max_length=1000,
-        description="Pregunta de seguridad, en lenguaje natural. No puede ir vacía.",
+        description="Pregunta de seguridad, en lenguaje natural, de 3 a 1000 caracteres "
+                    "(sin contar los espacios de los bordes).",
         examples=[PREGUNTA_EJEMPLO],
     )
 
@@ -56,3 +63,15 @@ class CertificacionesTrabajador(BaseModel):
     certificaciones: list[Certificacion] = Field(description="Cursos del trabajador con su estado.")
     avisos: list[str] = Field(
         description="Cursos vencidos o que vencen en 30 días o menos; vacía si no hay nada que avisar.")
+
+
+class CampoInvalido(BaseModel):
+    campo: str = Field(description="Campo que no cumple la regla ('cuerpo' si el JSON está mal formado).")
+    problema: str = Field(description="Qué regla incumple. Nunca repite el valor recibido.")
+
+
+class ErrorRespuesta(BaseModel):
+    codigo: str = Field(description="Código estable del error, por ejemplo 'no_encontrado'.")
+    mensaje: str = Field(description="Explicación del error para una persona.")
+    campos: list[CampoInvalido] | None = Field(
+        default=None, description="Detalle por campo; solo en los errores 422.")

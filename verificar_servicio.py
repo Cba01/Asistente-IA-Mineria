@@ -18,7 +18,8 @@ from servicio.main import app
 
 cliente = TestClient(app)
 LOG = Path("logs/rag.jsonl")
-MODELOS = ("Consulta", "Respuesta", "EstadoEquipo", "Certificacion", "CertificacionesTrabajador")
+MODELOS = ("Consulta", "Respuesta", "EstadoEquipo", "Certificacion", "CertificacionesTrabajador",
+           "ErrorRespuesta", "CampoInvalido")
 
 
 def esquema():
@@ -98,9 +99,12 @@ def ca_07():
 
 
 def ca_12():
-    # Por ahora solo el código 405. El formato común de error se agrega en el Bloque 36.
-    r = cliente.get("/consultas")
-    return r.status_code == 405, f"estado {r.status_code}"
+    # 405 con el mismo formato que el 404 de CA-07 y el 422 de CA-02: "codigo" y "mensaje".
+    r405, r404, r422 = (cliente.get("/consultas"), cliente.get("/equipos/XX-99"),
+                        cliente.post("/consultas", json={"pregunta": ""}))
+    mismo_formato = all({"codigo", "mensaje"} <= set(r.json()) for r in (r405, r404, r422))
+    ok = r405.status_code == 405 and r405.json().get("codigo") == "metodo_no_permitido" and mismo_formato
+    return ok, f"estado {r405.status_code}, cuerpo {r405.text}, formato comun: {mismo_formato}"
 
 
 COMPROBACIONES = [
@@ -112,7 +116,7 @@ COMPROBACIONES = [
     ("CA-05", "CT-02 con la mantencion vencida", ca_05),
     ("CA-06", "certificaciones de T-1023", ca_06),
     ("CA-07", "equipo inexistente: 404", ca_07),
-    ("CA-12", "metodo no permitido: 405", ca_12),
+    ("CA-12", "405 con el formato comun de error", ca_12),
 ]
 
 
