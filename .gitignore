@@ -21,3 +21,6 @@ Thumbs.db
 *.log
 vectorstore/
 logs/
+
+# Mensaje de commit temporal
+mensaje.txt
