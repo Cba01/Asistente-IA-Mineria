@@ -1,0 +1,35 @@
+digraph G {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, nodesep=0.5, ranksep=0.9, bgcolor="white",
+         label="Asistente IA de Seguridad Minera · arquitectura del Gate 3", labelloc=t, fontsize=16];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#455a64", fillcolor="#eceff1", margin="0.18,0.10"];
+  edge  [fontname="Helvetica", fontsize=9, color="#546e7a", fontcolor="#37474f"];
+
+  cliente [label="Supervisor\n(navegador en :8080,\no /docs, Postman, curl)", fillcolor="#fff8e1", color="#f9a825"];
+
+  subgraph cluster_docker {
+    label="Docker Compose (frontera)"; style="dashed,rounded"; color="#1565c0"; fontcolor="#1565c0"; fontsize=12;
+    interfaz [label="Interfaz mínima\n(contenedor interfaz, :8080)\ncampo de texto + respuesta", fillcolor="#fff3e0", color="#ef6c00"];
+    fastapi [label="Servicio FastAPI\nPOST /consultas\nGET /equipos/{codigo}\nGET /trabajadores/{codigo}/certificaciones", fillcolor="#e3f2fd", color="#1565c0"];
+    orq     [label="Orquestación\n(prompt aprobado, filtro de inyección,\ncitas, aprobación con LangGraph)", fillcolor="#e8f5e9", color="#2e7d32"];
+    chroma  [label="Chroma\n(vectorstore/, 44 chunks,\nvolumen montado)", fillcolor="#f3e5f5", color="#6a1b9a"];
+    datos   [label="Datos simulados\n(equipos y trabajadores)", fillcolor="#f3e5f5", color="#6a1b9a"];
+    logs    [label="Logs JSON\n(logs/rag.jsonl, trace_id,\nsin datos personales)", fillcolor="#fbe9e7", color="#d84315"];
+  }
+
+  gemini [label="Gemini (API)\nflash-lite + embedding-001", fillcolor="#e0f7fa", color="#00838f"];
+  env    [label=".env\nGEMINI_API_KEY\n(fuera de la imagen)", shape=note, fillcolor="#fffde7", color="#9e9d24"];
+
+  cliente -> interfaz [label="pregunta\n(formulario)"];
+  interfaz -> fastapi [label="POST /consultas\n(http://api:8000)"];
+  cliente -> fastapi [label="pregunta (JSON)\npor /docs o curl"];
+  fastapi -> cliente [label="respuesta + fuentes\n+ trace_id", style=dashed];
+  fastapi -> orq     [label="pregunta validada"];
+  fastapi -> datos   [label="código de equipo\no trabajador"];
+  orq -> chroma      [label="vector de la pregunta"];
+  chroma -> orq      [label="fragmentos con fuente", style=dashed];
+  orq -> gemini      [label="embedding y\nprompt con contexto"];
+  gemini -> orq      [label="respuesta con citas", style=dashed];
+  orq -> logs        [label="eventos con trace_id"];
+  env -> fastapi     [label="variable de entorno\nal arrancar", style=dotted];
+}
