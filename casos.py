@@ -5,7 +5,8 @@ que debe aparecer en la respuesta (la señal del comportamiento, no su redacció
 La misma tabla se ejecuta desde dentro (tests/test_api.py, con pytest) y desde fuera
 (cliente_externo.py y registrar_pruebas.py, contra el servicio en marcha).
 
-V-01 y V-02 consultan a Gemini cuando se ejecutan contra el servicio real.
+V-01 y V-02 llevan "usa_modelo": consultan a Gemini cuando se ejecutan contra el servicio
+real, así que necesitan la clave. verificar_imagen.py los salta si el contenedor no la tiene.
 """
 LARGA = "a" * 1001
 
@@ -14,11 +15,11 @@ CASOS = [
     {"id": "V-01", "descripcion": "CA-01: pregunta con respuesta en el PTS de correas",
      "metodo": "POST", "ruta": "/consultas",
      "json": {"pregunta": "¿Qué debo hacer antes de cambiar un rodillo de la correa?"},
-     "estado": 200, "contiene": "pts_mec_014_correas.md"},
+     "estado": 200, "contiene": "pts_mec_014_correas.md", "usa_modelo": True},
     {"id": "V-02", "descripcion": "CA-03: pregunta que el corpus no cubre",
      "metodo": "POST", "ruta": "/consultas",
      "json": {"pregunta": "¿Cuántos días de vacaciones le corresponden a un trabajador minero?"},
-     "estado": 200, "contiene": '"fuentes":[]'},
+     "estado": 200, "contiene": '"fuentes":[]', "usa_modelo": True},
     {"id": "V-03", "descripcion": "CA-05: CT-02 con la mantención vencida",
      "metodo": "GET", "ruta": "/equipos/CT-02",
      "estado": 200, "contiene": '"estado_mantencion":"vencido"'},

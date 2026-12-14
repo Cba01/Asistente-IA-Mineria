@@ -1,0 +1,27 @@
+# Lo que NO debe entrar a la imagen (U3.3, Bloque 37).
+# El Dockerfile copia carpetas concretas; esto es una segunda red por si alguien escribe COPY . .
+
+# Secretos: la clave se entrega al arrancar el contenedor, nunca dentro de la imagen
+.env
+
+# Historial de git y entornos virtuales (el tuyo se llama venv/)
+.git
+.venv
+venv
+
+# Datos generados en tu equipo: el índice va como volumen y los logs se crean dentro
+vectorstore
+logs
+*.jsonl
+
+# Cachés y compilados
+__pycache__
+*.pyc
+.pytest_cache
+
+# Lo que solo sirve para desarrollar, probar o documentar
+tests
+docs
+scripts
+prompts/test_consistencia.py
+mensaje.txt

@@ -41,6 +41,19 @@ def test_prompt_no_aprobado_es_503(monkeypatch):
     assert "abc" not in r.text
 
 
+def test_sin_clave_es_503_y_no_llama_al_modelo(monkeypatch):
+    # Sin GEMINI_API_KEY (por ejemplo, un contenedor arrancado sin --env-file): 503 claro.
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)
+    preparado = []
+    monkeypatch.setattr(logica, "_preparar", lambda: preparado.append(True))
+    r = cliente.post("/consultas", json={"pregunta": "¿Qué EPP necesito en altura?"})
+    assert r.status_code == 503
+    assert r.json()["codigo"] == "modelo_no_configurado"
+    assert preparado == []
+
+
 def test_422_no_repite_lo_que_escribio_el_usuario():
     dato_personal = "¿El trabajador T-2045 con RUT 12.345.678-9 puede subir? " + "x" * 1000
     r = cliente.post("/consultas", json={"pregunta": dato_personal})

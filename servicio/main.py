@@ -31,7 +31,7 @@ registrar(app)
 E404 = {404: {"model": ErrorRespuesta, "description": "El código tiene buen formato pero no existe."}}
 E422 = {422: {"model": ErrorRespuesta, "description": "Entrada inválida (no repite el valor recibido)."}}
 E503 = {503: {"model": ErrorRespuesta,
-              "description": "Prompt no aprobado, o modelo sin cuota o no disponible."}}
+              "description": "Prompt no aprobado, falta la clave del modelo, o el modelo está sin cuota."}}
 E500 = {500: {"model": ErrorRespuesta, "description": "Error inesperado, sin detalles internos."}}
 
 CodigoEquipo = Annotated[str, Path(pattern=PATRON_EQUIPO, description="Código del equipo, por ejemplo CT-02.",

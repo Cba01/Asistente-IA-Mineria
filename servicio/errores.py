@@ -19,7 +19,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from servicio.logica import NoEncontrado
+from servicio.logica import ModeloNoConfigurado, NoEncontrado
 from src.servicio_rag import VersionNoAprobada
 
 logger = logging.getLogger("servicio")
@@ -58,6 +58,13 @@ async def prompt_no_aprobado(request, exc):
                  "El servicio está detenido: la versión del prompt no está aprobada.")
 
 
+async def modelo_no_configurado(request, exc):
+    logger.error("consulta rechazada: falta la clave del modelo (GEMINI_API_KEY)")
+    return error(503, "modelo_no_configurado",
+                 "El servicio no tiene configurada la clave del modelo; solo responde los "
+                 "endpoints de equipos y trabajadores.")
+
+
 def _es_cuota_agotada(exc: Exception) -> bool:
     texto = str(exc)
     return "429" in texto or "RESOURCE_EXHAUSTED" in texto
@@ -75,5 +82,6 @@ def registrar(app) -> None:
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(NoEncontrado, no_encontrado)
     app.add_exception_handler(VersionNoAprobada, prompt_no_aprobado)
+    app.add_exception_handler(ModeloNoConfigurado, modelo_no_configurado)
     app.add_exception_handler(StarletteHTTPException, error_http)
     app.add_exception_handler(Exception, error_interno)
