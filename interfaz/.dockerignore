@@ -1,0 +1,7 @@
+# Lo que no entra a la imagen de la interfaz.
+.env
+.git
+.venv
+venv
+__pycache__
+*.pyc

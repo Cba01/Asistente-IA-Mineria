@@ -12,14 +12,14 @@ from typing import Annotated
 
 from fastapi import FastAPI, Path
 
-from servicio import logica
+from servicio import config, logica
 from servicio.errores import registrar
 from servicio.esquemas import (PATRON_EQUIPO, PATRON_TRABAJADOR, CertificacionesTrabajador,
                                Consulta, ErrorRespuesta, EstadoEquipo, Respuesta)
 
 app = FastAPI(
     title="Asistente IA de Seguridad Minera",
-    version="0.2.0",
+    version="0.3.0",
     description="Responde preguntas de seguridad minera citando los procedimientos y la "
                 "normativa del corpus, e informa el estado de equipos y las certificaciones "
                 "de trabajadores a partir de datos simulados. No reemplaza el PTS de la faena "
@@ -43,7 +43,9 @@ CodigoTrabajador = Annotated[str, Path(pattern=PATRON_TRABAJADOR,
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar que el servicio responde")
 def salud():
-    return {"estado": "ok"}
+    """Dice si el servicio tiene la clave del modelo, pero nunca cuál es."""
+    return {"estado": "ok", "entorno": config.entorno(),
+            "modelo": "configurado" if config.modelo_configurado() else "sin clave"}
 
 
 @app.post("/consultas", response_model=Respuesta, tags=["consultas"],

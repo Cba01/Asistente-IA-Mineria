@@ -19,7 +19,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from servicio.logica import ModeloNoConfigurado, NoEncontrado
+from servicio.config import ModeloNoConfigurado
+from servicio.logica import NoEncontrado
 from src.servicio_rag import VersionNoAprobada
 
 logger = logging.getLogger("servicio")

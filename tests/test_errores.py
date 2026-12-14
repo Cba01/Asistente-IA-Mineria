@@ -45,7 +45,6 @@ def test_sin_clave_es_503_y_no_llama_al_modelo(monkeypatch):
     # Sin GEMINI_API_KEY (por ejemplo, un contenedor arrancado sin --env-file): 503 claro.
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
-    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)
     preparado = []
     monkeypatch.setattr(logica, "_preparar", lambda: preparado.append(True))
     r = cliente.post("/consultas", json={"pregunta": "¿Qué EPP necesito en altura?"})
@@ -72,3 +71,12 @@ def test_docs_muestran_los_errores_de_cada_endpoint():
     rutas = cliente.get("/openapi.json").json()["paths"]
     assert {"404", "422"} <= set(rutas["/equipos/{codigo}"]["get"]["responses"])
     assert {"422", "503", "500"} <= set(rutas["/consultas"]["post"]["responses"])
+
+
+def test_salud_dice_si_hay_clave_pero_no_cual(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-falsa-123")
+    r = cliente.get("/salud")
+    assert r.json()["modelo"] == "configurado" and "clave-falsa" not in r.text
+    monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    assert cliente.get("/salud").json()["modelo"] == "sin clave"

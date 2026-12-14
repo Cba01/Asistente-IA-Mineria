@@ -1,0 +1,41 @@
+# Composición del Asistente IA de Seguridad Minera (U3.3, Bloque 38).
+#
+#   docker compose up -d --build     levanta todo
+#   docker compose down              lo apaga (el índice y los logs quedan en sus volúmenes)
+#
+# Los valores de las variables salen de tu archivo .env (no se sube a git).
+# Para validar el archivo usa "docker compose config --quiet": sin --quiet imprime la clave.
+name: asistente-minero
+
+services:
+  api:
+    build: .
+    image: asistente-minero/api:0.3
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      ENTORNO: ${ENTORNO:-desarrollo}
+    volumes:
+      # El índice de Chroma y los logs viven en volúmenes: sobreviven a "down" y a una
+      # imagen nueva, y no se reindexa en cada arranque. Un clon limpio empieza vacío y
+      # la primera consulta indexa el corpus.
+      - indice:/app/vectorstore
+      - registros:/app/logs
+    ports:
+      - "8000:8000"
+
+  interfaz:
+    build: ./interfaz
+    image: asistente-minero/interfaz:0.1
+    environment:
+      # El nombre del servicio es la dirección dentro de la red de Compose (nunca localhost).
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  indice:
+  registros:

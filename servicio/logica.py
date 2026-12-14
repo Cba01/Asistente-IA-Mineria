@@ -9,20 +9,13 @@ Regla importante: nada que necesite la clave de Gemini se construye al importar 
 módulo. Se prepara la primera vez que llega una consulta. Así el servicio arranca y
 muestra /docs aunque no haya clave ni conexión.
 """
-import os
-
+from servicio.config import ModeloNoConfigurado, exigir_modelo  # noqa: F401 (ModeloNoConfigurado se re-exporta)
 from src.agente import (DIAS_AVISO_VENCIMIENTO, EQUIPOS, TRABAJADORES, dias_para_vencer,
                         estado_vigencia)
 
 
 class NoEncontrado(Exception):
     """El código pedido no existe en los datos simulados (servicio/errores.py lo convierte en 404)."""
-
-
-class ModeloNoConfigurado(Exception):
-    """Falta la clave de Gemini: es un problema de configuración conocido, no un error inesperado.
-    servicio/errores.py lo convierte en 503. Pasa, por ejemplo, con un contenedor arrancado sin
-    la variable GEMINI_API_KEY."""
 
 
 _preparado = False
@@ -48,10 +41,9 @@ def responder(pregunta: str) -> tuple[str, list[str], str]:
     en su propio campo.
     """
     from src.logging_rag import procesar_consulta
-    from src.servicio_rag import armar_respuesta_final, verificar_version_prompt  # carga el .env
+    from src.servicio_rag import armar_respuesta_final, verificar_version_prompt
 
-    if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
-        raise ModeloNoConfigurado("falta GEMINI_API_KEY")
+    exigir_modelo()
     _preparar()
 
     verificar_version_prompt()
