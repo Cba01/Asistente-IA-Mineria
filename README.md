@@ -160,7 +160,9 @@ python -m src.verificar_entorno         # paquetes, clave (sin mostrarla), índi
 | Indexar el corpus (opcional: la primera consulta lo hace) | `python -m src.indexar_corpus` |
 | Actualizar un solo documento del índice | `python -m src.indexar_corpus --documento pts_gen_002_bloqueo.md` |
 | Consultar desde la terminal (flujo del Gate 2) | `python -m src.servicio_rag` |
-| Todas las pruebas (172, sin llamar a la API) | `python -m pytest -q` |
+| Todas las pruebas (214, sin llamar a la API) | `python -m pytest -q` |
+| Pruebas parciales por componente y sus reglas | `python verificar_parciales.py` |
+| Comprobar que una prueba detecta un defecto | `python verificar_defectos.py ARCHIVO "TEXTO" "NUEVO" PRUEBA` |
 | Criterios de aceptación de la API | `python verificar_servicio.py` |
 | Tabla de casos contra la API en marcha | `python cliente_externo.py` |
 | Generar el registro de pruebas | `python registrar_pruebas.py` → `docs/registro_pruebas.md` |
@@ -252,6 +254,7 @@ Todos los errores responden con la misma forma, `{"codigo", "mensaje", "campos"}
 | `docs/ficha_diseno_funcional.md` | Problema, requerimientos, criterios de aceptación y plan por hitos (U3.1) |
 | `docs/revision_alcance.md` | Revisión del alcance de la ficha (U3.1) |
 | `docs/registro_pruebas.md` | Registro de la tabla de casos contra la API (U3.2) |
+| `docs/pruebas_parciales.md` | Plan de pruebas parciales: 8 componentes, sus dobles y el defecto que detecta cada suite (U3.4) |
 | `docs/verificacion_cruzada.md` | Verificación cruzada del despliegue con Compose (U3.3) |
 
 ---
@@ -265,7 +268,7 @@ Asistente-IA-Mineria/
 ├── src/                        # Flujo RAG y agente del Módulo 2 (lo usa servicio/logica.py)
 ├── corpus/                     # 8 documentos .md (4 PTS ficticios + 4 resúmenes de normativa)
 ├── prompts/                    # Versiones del prompt y la versión aprobada
-├── tests/                      # 172 pruebas con pytest (sin API)
+├── tests/                      # 214 pruebas con pytest (sin API); tests/parciales/: una suite por componente
 ├── docs/                       # Ficha, decisiones, evaluaciones, registros y matriz de riesgos
 ├── scripts/                    # Verificadores de la ficha de diseño (U3.1)
 ├── Dockerfile, .dockerignore   # Imagen de la API
