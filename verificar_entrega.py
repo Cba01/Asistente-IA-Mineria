@@ -76,11 +76,19 @@ def archivos_existentes():
     if readme is None:
         return False, "no existe README.md"
     citados = sorted(set(ARCHIVO_CITADO.findall(readme)))
-    # .env no se versiona: el README lo nombra, pero no tiene por qué existir en un clon.
-    faltan = [c for c in citados if c != ".env" and not Path(c).exists()]
+    # Los archivos que git ignora (.env, logs/rag.jsonl...) se generan al configurar o al usar
+    # el servicio: el README los nombra, pero no existen en un clon limpio, y está bien.
+    # (Hallazgo de la verificación cruzada del 2026-12-16: antes se exigía logs/rag.jsonl.)
+    generados = [c for c in citados if ignorado_por_git(c)]
+    faltan = [c for c in citados if c not in generados and not Path(c).exists()]
     if faltan:
         return False, f"el README cita archivos que no existen: {faltan}"
-    return True, f"existen los {len(citados)} archivos que cita"
+    return True, f"existen los {len(citados) - len(generados)} archivos versionados que cita"
+
+
+def ignorado_por_git(ruta):
+    r = subprocess.run(["git", "check-ignore", "-q", ruta], capture_output=True)
+    return r.returncode == 0
 
 
 def puertos_documentados():
