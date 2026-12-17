@@ -78,7 +78,15 @@ def resumen_diff(anterior: str, nueva: str) -> dict:
 
 # ---------- Historial real del prompt del RAG en este proyecto ----------
 
-# Regla de cobertura tal como estaba en la v3 (la v4 vive en src/logging_rag.py).
+# Reglas de cobertura de versiones anteriores (la versión actual vive en src/logging_rag.py).
+REGLA_COBERTURA_V4 = (
+    "El contexto puede usar palabras distintas a las de la pregunta: relaciona los términos "
+    "cuando el propio contexto lo permita, combinando fragmentos si hace falta. Si al menos un "
+    "fragmento trata el tema de la pregunta, responde con lo que dicen los fragmentos aunque la "
+    "respuesta quede incompleta, sin comentar lo que no aparece. Solo si ningún fragmento trata "
+    "el tema de la pregunta, responde exactamente: "
+)
+
 REGLA_COBERTURA_V3 = (
     "El contexto puede usar palabras distintas a las de la pregunta: relaciona los términos "
     "cuando el propio contexto lo permita. Si responde solo una parte, responde esa parte y "
@@ -96,9 +104,10 @@ def versiones_prompt_rag() -> list[tuple[str, str, str]]:
         parrafo_nuevo,
         f'Si el contexto no alcanza para responder, responde exactamente: "{SIN_INFORMACION}"\n\n')
     v1 = v1.replace("aunque los conozcas.\n\nSi el contexto", "aunque los conozcas. Si el contexto")
-    v4 = SISTEMA_RAG + "\n\n" + PLANTILLA_USUARIO
-    v3 = v4.replace(REGLA_COBERTURA, REGLA_COBERTURA_V3)
-    assert ADVERTENCIA in v1 and ADVERTENCIA in v3 and v3 != v4
+    v5 = SISTEMA_RAG + "\n\n" + PLANTILLA_USUARIO
+    v4 = v5.replace(REGLA_COBERTURA, REGLA_COBERTURA_V4)
+    v3 = v4.replace(REGLA_COBERTURA_V4, REGLA_COBERTURA_V3)
+    assert ADVERTENCIA in v1 and ADVERTENCIA in v3 and v3 != v4 != v5
     return [
         (v1, "2026-11-20", "versión inicial del Bloque 26: citar con [n] y frase fija si no hay información"),
         (PROMPT_RAG, "2026-11-20", "relacionar términos (estanque -> espacio confinado) y responder "
@@ -107,6 +116,9 @@ def versiones_prompt_rag() -> list[tuple[str, str, str]]:
                            "contexto entre etiquetas <contexto> y tratado como datos"),
         (v4, "2026-11-23", "quita 'di qué falta' (inventaba faltantes) y aclara que no se responde "
                            "'no sé' si algún fragmento trata el tema (3 falsos 'no sé' con v2 y v3)"),
+        (v5, "2026-12-17", "aplica a un ejemplo o tipo lo que el contexto dice de su categoría: con la v4, "
+                           "'tolva' (ejemplo de espacio confinado) daba falso 'no sé' en 3 de 5 corridas "
+                           "(Bloque 40, iteración 3)"),
     ]
 
 
@@ -123,14 +135,16 @@ def main() -> None:
     print("\nhuellas distintas:", len(set(huellas)) == len(huellas))
     print("última versión:", registro.ultima("prompt_rag")["huella"])
 
-    v1, v2, v3 = registro.historial("prompt_rag")[:3]
-    v4 = registro.ultima("prompt_rag")
+    v1, v2, v3, v4 = registro.historial("prompt_rag")[:4]
+    v5 = registro.ultima("prompt_rag")
     print("\n--- diff v1 -> v2 (primeras 20 líneas; + agregada, - quitada) ---")
     print("\n".join(diff_prompts(v1["texto"], v2["texto"])[:20]))
     print("resumen v1 -> v2:", resumen_diff(v1["texto"], v2["texto"]))
     print("\nresumen v2 -> v3:", resumen_diff(v2["texto"], v3["texto"]))
     print("\n--- diff v3 -> v4 ---")
     print("\n".join(l for l in diff_prompts(v3["texto"], v4["texto"]) if l[:1] in "+-" and l[:3] not in ("+++", "---")))
+    print("\n--- diff v4 -> v5 ---")
+    print("\n".join(l for l in diff_prompts(v4["texto"], v5["texto"]) if l[:1] in "+-" and l[:3] not in ("+++", "---")))
     print(f"\nHistorial guardado en {ARCHIVO_REGISTRO.relative_to(RAIZ)}")
 
 

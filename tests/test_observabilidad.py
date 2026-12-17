@@ -118,7 +118,7 @@ def test_historial_real_del_prompt_rag_reproduce_las_huellas_registradas():
     from src.registro_prompts import versiones_prompt_rag
     huellas = [huella_prompt(t) for t, _, _ in versiones_prompt_rag()]
     assert huellas[:3] == ["5eb23241e3f4", "484a8fd07aa2", "57d06abbb35d"]
-    assert len(set(huellas)) == 4 and huellas[-1] == PROMPT_HUELLA
+    assert len(set(huellas)) == 5 and huellas[-1] == PROMPT_HUELLA
 
 # ---------- Bloque 32: supervisión ----------
 
@@ -214,3 +214,11 @@ def test_clasificar_detecta_cada_falla():
     r = resumir([c1, c2, c3, c4])
     assert (r["falso_no_se"], r["sin_citas"], r["citas_invalidas"], r["faltante_inventado"],
             r["rechazo_correcto"]) == (1, 1, 1, 1, "1/1")
+
+
+def test_la_version_4_conserva_su_huella_aprobada():
+    # El historial reconstruye cada versión anterior a partir del prompt actual: si al crear la v5
+    # se rompiera esa reconstrucción, la huella de la v4 cambiaría y su aprobación quedaría huérfana.
+    from src.registro_prompts import huella_prompt, versiones_prompt_rag
+    huellas = [huella_prompt(texto) for texto, _, _ in versiones_prompt_rag()]
+    assert huellas[:4] == ["5eb23241e3f4", "484a8fd07aa2", "57d06abbb35d", "da9912965f6a"]

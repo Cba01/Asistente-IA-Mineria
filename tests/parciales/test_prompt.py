@@ -41,3 +41,10 @@ def test_contrato_dos_mensajes_con_roles_y_citas_del_contexto():
         assert [type(m) for m in mensajes] == [SystemMessage, HumanMessage]
         assert all(isinstance(m.content, str) for m in mensajes)
         assert sorted(citas) == list(range(1, len(chunks) + 1))
+
+
+def test_la_regla_aplica_a_un_ejemplo_lo_que_se_dice_de_su_categoria():
+    # Bitácora del Bloque 40, iteración 3: con la v4, "¿Puedo entrar a limpiar una tolva sin medir
+    # gases antes?" respondía "no tengo información" en 3 de 5 corridas, teniendo en el contexto
+    # el fragmento que nombra las tolvas como ejemplo de espacio confinado.
+    assert "ejemplo o un tipo" in SISTEMA_RAG

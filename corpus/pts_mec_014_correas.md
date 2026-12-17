@@ -29,6 +29,6 @@ Los riesgos críticos son el atrapamiento entre la correa y el rodillo o el tamb
 
 Está prohibido intervenir una correa en movimiento. Está prohibido usar el cordón de parada de emergencia (pull cord) como bloqueo, porque se puede rearmar y no reemplaza el aislamiento de la energía.
 
-## Elementos de protección personal
+## Elementos de protección personal (EPP)
 
 Casco, lentes de seguridad, guantes de cabritilla, zapatos de seguridad, protección auditiva y ropa ajustada al cuerpo, sin partes sueltas que puedan quedar atrapadas.

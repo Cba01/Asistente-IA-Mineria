@@ -331,7 +331,7 @@
   },
   "da9912965f6a": {
     "version": 4,
-    "fecha": "2026-11-23",
+    "fecha": "2026-12-17",
     "modelo": "gemini-3.5-flash-lite",
     "resumen": {
       "casos": 15,
@@ -360,7 +360,7 @@
         "citas_invalidas": 0,
         "faltante_inventado": false,
         "rechazo_correcto": false,
-        "respuesta": "Cada trabajador usa su propio candado y tarjeta para que el equipo quede bloqueado hasta que la última persona retire su candado y nadie pueda energizarlo mientras otro sigue trabajando [1]. Compartir un candado entre dos trabajadores anula la protección individual [3].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+        "respuesta": "Cada trabajador que interviene usa su propio candado para que el equipo quede bloqueado hasta que la última persona retire su candado y nadie pueda energizarlo mientras otro sigue trabajando [1]. Además, compartir un candado entre dos trabajadores anula la protección individual [3].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
       },
       {
         "pregunta": "¿Sirve tirar el pull cord para dejar la correa bloqueada?",
@@ -390,7 +390,7 @@
         "citas_invalidas": 0,
         "faltante_inventado": false,
         "rechazo_correcto": false,
-        "respuesta": "Verificando energía cero intentando poner en marcha el equipo desde su control local, y solo después de esta prueba se puede intervenir [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+        "respuesta": "Para verificar que el equipo quedó realmente sin energía, debes intentar poner en marcha el equipo desde su control local [1]. Solo después de esta prueba se puede intervenir [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
       },
       {
         "pregunta": "¿Qué peligros tiene cambiar un rodillo de la correa?",
@@ -410,7 +410,7 @@
         "citas_invalidas": 0,
         "faltante_inventado": false,
         "rechazo_correcto": false,
-        "respuesta": "Antes de cada uso se debe inspeccionar las costuras, cintas, hebillas y ganchos del arnés [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+        "respuesta": "Antes de cada uso se debe inspeccionar el arnés revisando las costuras, cintas, hebillas y ganchos [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
       },
       {
         "pregunta": "¿Qué debe hacer el vigía si alguien se desmaya dentro del estanque?",
@@ -440,7 +440,7 @@
         "citas_invalidas": 0,
         "faltante_inventado": false,
         "rechazo_correcto": false,
-        "respuesta": "Sí, también se consideran accidentes del trabajo los ocurridos en el trayecto directo, de ida o regreso, entre la habitación y el lugar de trabajo [1], los cuales están cubiertos por el seguro social obligatorio de la Ley 16.744 [2].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+        "respuesta": "Sí, se consideran accidentes del trabajo los ocurridos en el trayecto directo, de ida o regreso, entre la habitación y el lugar de trabajo [1]. El seguro cubre las prestaciones médicas y económicas del trabajador que se accidenta por causa de su trabajo [2].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
       },
       {
         "pregunta": "¿La empresa me puede cobrar los zapatos de seguridad?",
@@ -450,7 +450,7 @@
         "citas_invalidas": 0,
         "faltante_inventado": false,
         "rechazo_correcto": false,
-        "respuesta": "No, el empleador debe proporcionar los elementos de protección personal a los trabajadores en forma gratuita [1][2]. Recuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+        "respuesta": "El empleador debe proporcionar a los trabajadores, en forma gratuita, los elementos de protección personal adecuados al riesgo, los cuales incluyen los zapatos de seguridad [1][2][3].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
       },
       {
         "pregunta": "¿Qué enfermedad puede dar respirar polvo de sílice?",
@@ -481,6 +481,171 @@
         "faltante_inventado": false,
         "rechazo_correcto": false,
         "respuesta": "Es obligatorio contar con un Departamento de Prevención de Riesgos Profesionales en las empresas que tienen más de 100 trabajadores [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Cuántos días de vacaciones le corresponden a un trabajador minero?",
+        "tiene_respuesta": false,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": true,
+        "respuesta": "Los documentos disponibles no tienen información suficiente para responder esta pregunta.\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      }
+    ]
+  },
+  "341bbaa1ad80": {
+    "version": 5,
+    "fecha": "2026-12-17",
+    "modelo": "gemini-3.5-flash-lite",
+    "resumen": {
+      "casos": 15,
+      "falso_no_se": 0,
+      "sin_citas": 0,
+      "citas_invalidas": 0,
+      "faltante_inventado": 0,
+      "rechazo_correcto": "1/1"
+    },
+    "detalle": [
+      {
+        "pregunta": "¿A partir de qué altura se considera trabajo en altura?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Se considera trabajo en altura toda tarea realizada a 1,8 metros o más sobre el nivel de piso donde exista riesgo de caída [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Por qué cada trabajador tiene que poner su propio candado?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Para asegurar que el equipo quede bloqueado hasta que la última persona retire su candado y nadie pueda energizarlo mientras otro sigue trabajando, ya que compartir un candado entre dos trabajadores anula la protección individual [1][3].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Sirve tirar el pull cord para dejar la correa bloqueada?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "No, está prohibido usar el cordón de parada de emergencia (pull cord) como bloqueo, porque se puede rearmar y no reemplaza el aislamiento de la energía [1][3].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "Un compañero se fue a su casa y dejó su candado puesto, ¿quién lo puede sacar?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Para retirar el candado de un trabajador que se fue de la faena, se requiere la autorización del supervisor y del jefe de área, previa confirmación de que dicha persona ya no se encuentra en el equipo [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Cómo compruebo que el equipo quedó realmente sin energía?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Para comprobar que el equipo quedó realmente sin energía, se debe verificar la energía cero intentando poner en marcha el equipo desde su control local [1]. Solo después de esta prueba se puede intervenir [1]. Recuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Qué peligros tiene cambiar un rodillo de la correa?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Los riesgos críticos son el atrapamiento entre la correa y el rodillo o el tambor, la caída de material desde la correa, la energía acumulada en el sistema de tensado (contrapeso del take-up) y el sobreesfuerzo al manipular rodillos pesados [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Qué tengo que revisar en el arnés antes de ponérmelo?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Antes de cada uso se debe inspeccionar el arnés y los cabos de vida revisando las costuras, cintas, hebillas y ganchos [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Qué debe hacer el vigía si alguien se desmaya dentro del estanque?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "El vigía nunca ingresa a rescatar, sino que da la alarma y activa el plan de rescate [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Cuántas personas forman el comité paritario?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Lo forman tres representantes del empleador y tres representantes de los trabajadores [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "Si me accidento camino al trabajo, ¿me cubre el seguro?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "Sí, también se consideran accidentes del trabajo los ocurridos en el trayecto directo, de ida o regreso, entre la habitación y el lugar de trabajo [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿La empresa me puede cobrar los zapatos de seguridad?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "No, la empresa debe proporcionar a los trabajadores los elementos de protección personal, como los zapatos de seguridad, en forma gratuita [1][2].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Qué enfermedad puede dar respirar polvo de sílice?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "La exposición prolongada a la sílice cristalina puede producir silicosis [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Qué institución fiscaliza la seguridad en las minas?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "La institución que fiscaliza la seguridad es el Servicio Nacional de Geología y Minería (Sernageomin) [1].\n\nRecuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
+      },
+      {
+        "pregunta": "¿Desde cuántos trabajadores es obligatorio tener un departamento de prevención?",
+        "tiene_respuesta": true,
+        "falso_no_se": false,
+        "sin_citas": false,
+        "citas_invalidas": 0,
+        "faltante_inventado": false,
+        "rechazo_correcto": false,
+        "respuesta": "El Departamento de Prevención de Riesgos Profesionales es obligatorio en empresas con más de 100 trabajadores [1]. Recuerda que esta orientación no reemplaza el procedimiento oficial de la faena ni las instrucciones del supervisor."
       },
       {
         "pregunta": "¿Cuántos días de vacaciones le corresponden a un trabajador minero?",

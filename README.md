@@ -160,12 +160,14 @@ python -m src.verificar_entorno         # paquetes, clave (sin mostrarla), índi
 | Indexar el corpus (opcional: la primera consulta lo hace) | `python -m src.indexar_corpus` |
 | Actualizar un solo documento del índice | `python -m src.indexar_corpus --documento pts_gen_002_bloqueo.md` |
 | Consultar desde la terminal (flujo del Gate 2) | `python -m src.servicio_rag` |
-| Todas las pruebas (214, sin llamar a la API) | `python -m pytest -q` |
+| Todas las pruebas (217, sin llamar a la API) | `python -m pytest -q` |
 | Pruebas parciales por componente y sus reglas | `python verificar_parciales.py` |
 | Comprobar que una prueba detecta un defecto | `python verificar_defectos.py ARCHIVO "TEXTO" "NUEVO" PRUEBA` |
 | Criterios de aceptación de la API | `python verificar_servicio.py` |
 | Tabla de casos contra la API en marcha | `python cliente_externo.py` |
 | Generar el registro de pruebas | `python registrar_pruebas.py` → `docs/registro_pruebas.md` |
+| Escenarios de punta a punta por la interfaz (con Docker levantado) | `python ejecutar_escenarios.py` (`--dos-veces`, `--solo E-21,E-22`) |
+| Verificar la ejecución y su bitácora | `python verificar_ejecucion.py` |
 
 `requirements.txt` tiene solo lo que el servicio usa al ejecutarse (es lo que entra a la imagen); `requirements-dev.txt` le suma pytest.
 
@@ -208,7 +210,8 @@ Historial real del prompt:
 | v1 | `5eb23241e3f4` | Versión inicial: citar con [n] |
 | v2 | `484a8fd07aa2` | Relacionar términos (estanque → espacio confinado) |
 | v3 | `57d06abbb35d` | Defensa contra inyección (roles y delimitadores) |
-| **v4 (activa)** | `da9912965f6a` | Quita "di qué falta": la v3 inventó faltantes en 2 de 15 respuestas y la v4 en 0 |
+| v4 | `da9912965f6a` | Quita "di qué falta": la v3 inventó faltantes en 2 de 15 respuestas y la v4 en 0 |
+| **v5 (activa)** | `341bbaa1ad80` | Aplica a un ejemplo o tipo lo que el contexto dice de su categoría: "tolva" daba falso "no sé" en 3 de 5 corridas con la v4 y en 0 de 5 con la v5 (Bloque 40) |
 
 ### Otro punto de supervisión
 
@@ -254,6 +257,7 @@ Todos los errores responden con la misma forma, `{"codigo", "mensaje", "campos"}
 | `docs/ficha_diseno_funcional.md` | Problema, requerimientos, criterios de aceptación y plan por hitos (U3.1) |
 | `docs/revision_alcance.md` | Revisión del alcance de la ficha (U3.1) |
 | `docs/registro_pruebas.md` | Registro de la tabla de casos contra la API (U3.2) |
+| `docs/bitacora_ajustes.md` | Ajustes de la ejecución de punta a punta: qué falló, la palanca, antes y después (U3.4) |
 | `docs/pruebas_parciales.md` | Plan de pruebas parciales: 8 componentes, sus dobles y el defecto que detecta cada suite (U3.4) |
 | `docs/verificacion_cruzada.md` | Verificación cruzada del despliegue con Compose (U3.3) |
 
@@ -268,7 +272,7 @@ Asistente-IA-Mineria/
 ├── src/                        # Flujo RAG y agente del Módulo 2 (lo usa servicio/logica.py)
 ├── corpus/                     # 8 documentos .md (4 PTS ficticios + 4 resúmenes de normativa)
 ├── prompts/                    # Versiones del prompt y la versión aprobada
-├── tests/                      # 214 pruebas con pytest (sin API); tests/parciales/: una suite por componente
+├── tests/                      # 217 pruebas con pytest (sin API); tests/parciales/: una suite por componente
 ├── docs/                       # Ficha, decisiones, evaluaciones, registros y matriz de riesgos
 ├── scripts/                    # Verificadores de la ficha de diseño (U3.1)
 ├── Dockerfile, .dockerignore   # Imagen de la API

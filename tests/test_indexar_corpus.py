@@ -59,3 +59,14 @@ def test_verificar_detecta_vacios_y_duplicados():
     chunks = [Document(page_content="hola"), Document(page_content="hola"), Document(page_content="  ")]
     problemas = verificar_chunks(chunks, ["a", "a", "b"])
     assert len(problemas) == 3
+
+
+def test_las_secciones_de_epp_llevan_la_sigla():
+    # Bitácora del Bloque 40, iteración 2: "¿Qué EPP se usa para cambiar polines?" no recuperaba la
+    # sección de EPP del PTS de correas, que se titulaba solo "Elementos de protección personal".
+    # En faena se dice "EPP": la sigla va en el título, que se repite en cada chunk de la sección.
+    from src.indexar_corpus import cargar_corpus, partir_en_chunks
+    chunks, _ = partir_en_chunks(cargar_corpus())
+    de_epp = [c for c in chunks if c.metadata.get("seccion", "").startswith("Elementos de protección personal")]
+    assert de_epp, "no hay secciones de EPP en el corpus"
+    assert all("EPP" in c.page_content for c in de_epp)

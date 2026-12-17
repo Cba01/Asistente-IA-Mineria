@@ -122,9 +122,15 @@ def filtrar_chunks(chunks):
 # Versión 4 de la regla de cobertura. La v3 decía "Si responde solo una parte, responde esa
 # parte y di qué falta": el modelo inventaba faltantes ("falta la cantidad total" teniendo 3 + 3)
 # y seguía diciendo "no sé" con el chunk correcto. Evaluado en docs/evaluacion_generacion.json.
+# Versión 5 (Bloque 40, iteración 3): se agrega la frase sobre ejemplos o tipos. Con la v4,
+# "¿Puedo entrar a limpiar una tolva sin medir gases antes?" daba falso "no sé" en 3 de 5 corridas,
+# teniendo el fragmento que nombra las tolvas como ejemplo de espacio confinado. La v4 está en
+# src/registro_prompts.py (REGLA_COBERTURA_V4).
 REGLA_COBERTURA = (
     "El contexto puede usar palabras distintas a las de la pregunta: relaciona los términos "
-    "cuando el propio contexto lo permita, combinando fragmentos si hace falta. Si al menos un "
+    "cuando el propio contexto lo permita, combinando fragmentos si hace falta. Si la pregunta "
+    "nombra algo que un fragmento menciona como ejemplo o un tipo de otra cosa (un lugar, un "
+    "equipo, una tarea), aplica lo que el contexto dice de esa otra cosa. Si al menos un "
     "fragmento trata el tema de la pregunta, responde con lo que dicen los fragmentos aunque la "
     "respuesta quede incompleta, sin comentar lo que no aparece. Solo si ningún fragmento trata "
     "el tema de la pregunta, responde exactamente: "

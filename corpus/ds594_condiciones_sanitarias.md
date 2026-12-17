@@ -10,7 +10,7 @@ El Decreto Supremo N° 594 del Ministerio de Salud fija las condiciones sanitari
 
 El empleador debe proveer agua potable, servicios higiénicos, comedores y lugares de trabajo con orden, limpieza y ventilación adecuados.
 
-## Elementos de protección personal
+## Elementos de protección personal (EPP)
 
 El empleador debe proporcionar a sus trabajadores, en forma gratuita, los elementos de protección personal adecuados al riesgo, y mantenerlos en buen estado. El trabajador debe usarlos.
 
