@@ -3,7 +3,7 @@
 Lector: R.C., programador, en Windows 10 con Docker Desktop, PowerShell 5.1 y cmd
 Meta: llegar a la primera respuesta en 30 minutos o menos y sin preguntas al autor.
 Reglas: solo el README y docs/api.md, sin mirar el código; el autor observa sin hablar, y si pasan dos minutos sin avance se permite preguntar (la pregunta se cuenta).
-Huella del registro: 5ca5bf9211cc
+Huella del registro: 65ff80d24f36
 
 Tareas:
 
@@ -41,3 +41,7 @@ La persona no llegó a usar estas partes, así que esta prueba no dice nada de e
 - /docs
 - la primera construcción de las imágenes en un equipo limpio
 - el camino sin Docker
+
+## Pendiente
+
+Falta una segunda pasada. Los 8 arreglos están aplicados y verificados en los archivos (TRA-4), pero no se volvieron a probar con una persona, y los ejemplos nuevos para cmd y PowerShell todavía no se probaron en una terminal de Windows. R.C. no estaba disponible para repetir el 2026-12-17.

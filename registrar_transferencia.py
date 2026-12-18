@@ -16,7 +16,7 @@ REGISTRO = Path("docs/prueba_transferencia.md")
 
 def huella():
     datos = {"lector": t.LECTOR, "pasadas": t.PASADAS, "observaciones": t.OBSERVACIONES,
-             "no_probado": t.NO_PROBADO}
+             "no_probado": t.NO_PROBADO, "pendiente": getattr(t, "PENDIENTE", "")}
     texto = json.dumps(datos, sort_keys=True, ensure_ascii=True)
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:12]
 
@@ -35,6 +35,8 @@ def resumen():
     resueltas = sum(o["estado"] == "resuelta" for o in t.OBSERVACIONES)
     lineas.append(f"{len(t.OBSERVACIONES)} observaciones: {resueltas} resueltas, "
                   f"{len(t.OBSERVACIONES) - resueltas} declaradas")
+    if getattr(t, "PENDIENTE", ""):
+        lineas.append("pendiente: segunda pasada con una persona")
     return lineas
 
 
@@ -76,6 +78,8 @@ def escribir_registro():
     lineas += ["", "## Lo que no se probó", "",
                "La persona no llegó a usar estas partes, así que esta prueba no dice nada de ellas:", ""]
     lineas += [f"- {parte}" for parte in t.NO_PROBADO]
+    if getattr(t, "PENDIENTE", ""):
+        lineas += ["", "## Pendiente", "", t.PENDIENTE]
     REGISTRO.parent.mkdir(exist_ok=True)
     REGISTRO.write_bytes(("\n".join(lineas) + "\n").encode("utf-8"))
 

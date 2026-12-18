@@ -19,6 +19,12 @@ TAREAS = [
 NO_PROBADO = ["la interfaz web", "/docs", "la primera construcción de las imágenes en un equipo limpio",
               "el camino sin Docker"]
 
+# Estado de la prueba, dicho tal cual: lo que no se volvió a probar no se da por probado.
+PENDIENTE = ("Falta una segunda pasada. Los 8 arreglos están aplicados y verificados en los "
+             "archivos (TRA-4), pero no se volvieron a probar con una persona, y los ejemplos "
+             "nuevos para cmd y PowerShell todavía no se probaron en una terminal de Windows. "
+             "R.C. no estaba disponible para repetir el 2026-12-17.")
+
 PASADAS = [
     {"numero": 1, "fecha": "2026-12-17", "minutos": 18, "preguntas_al_autor": 2,
      "llego_a_respuesta": True},
