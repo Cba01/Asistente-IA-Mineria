@@ -155,8 +155,10 @@ def main(argumentos):
         ruta = registro_de(nombre)
         escribir_registro(resultados, matriz, ruta)
         print(f"Registro escrito en {ruta}")
-    pasan, total = resumen(resultados)
-    return 0 if pasan == total else 1
+    # Una falla declarada como limitación (con su decisión) no rompe la ejecución.
+    abiertas = [r for r in resultados if r["resultado"] == "FALLA"
+                and (r["hallazgo"] or {}).get("clasificacion") != "limitacion"]
+    return 0 if not abiertas else 1
 
 
 if __name__ == "__main__":

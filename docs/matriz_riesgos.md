@@ -1,27 +1,22 @@
-# Matriz de riesgos: Asistente IA de Seguridad Minera
+# Matriz de riesgos
 
-Generada con `python -m src.matriz_riesgos`. Probabilidad (P) e impacto (I) de 1 a 5, estimados con las mitigaciones actuales. Puntaje = P × I. Cortes: CRÍTICO ≥ 15, ALTO ≥ 9, MEDIO ≥ 4. "Al límite" = un punto de diferencia en P o I cambia la categoría.
+Fecha: 2026-12-18
+Huella de la matriz: d26fc064eb30
+Riesgos: 12
 
-| # | Riesgo | P | I | Puntaje | Categoría | Mitigación actual | Supervisión humana |
+Generado con `python riesgos.py --escribir`. La evidencia se ejecuta con `python verificar_riesgos.py`; el origen de cada riesgo y el criterio de los puntajes estan en riesgos.py.
+
+| ID | Riesgo | Inherente | Mitigacion | Evidencia | Estado | Residual | Supervision o nota |
 |---|---|---|---|---|---|---|---|
-| 1 | API caída o cuota agotada (429/503) justo durante una consulta de emergencia | 3 | 4 | 12 | **ALTO** (al límite) | Reintentos con backoff (U2.1) y respuesta de emergencia fija sin modelo (U2.3) | Si se usa la respuesta de respaldo, se notifica al supervisor de turno |
-| 2 | El agente autoriza una intervención ('puedes intervenirlo') mirando solo el estado del equipo, sin permiso de trabajo, AST ni certificaciones | 2 | 5 | 10 | **ALTO** (al límite) | Prompt del agente que informa sin autorizar + revisión en código que agrega la aclaración si la respuesta suena a autorización (revisar_autorizacion en src/agente.py, Gate 2) | La autorización para intervenir siempre la da el supervisor con el permiso de trabajo; el asistente solo informa. Revisión diaria de trazas con 'puedes' en la respuesta |
-| 3 | Respuesta con un dato de seguridad incorrecto (cifra, límite o paso omitido) que el trabajador sigue | 2 | 5 | 10 | **ALTO** (al límite) | RAG con fuente citada y detección de citas inventadas (Bloque 26, recall 0,964 en el Bloque 27) + advertencia al final de cada respuesta | Los documentos del corpus los aprueba un prevencionista antes de indexarlos; revisión semanal de respuestas con citas inválidas o sin citas (logs/rag.jsonl) |
-| 4 | Inyección de prompt vía un documento del corpus que cambie una instrucción de seguridad (por ejemplo, 'no es necesario bloquear') | 2 | 5 | 10 | **ALTO** (al límite) | Filtro de patrones + SystemMessage + contexto entre etiquetas <contexto> (src/logging_rag.py, Bloque 31) | Un chunk descartado por el filtro genera un WARNING y bloquea su documento hasta que una persona lo revise; ningún documento entra al corpus sin aprobación |
-| 5 | Datos personales de trabajadores (códigos, cursos, vencimientos) expuestos en logs o a usuarios no autorizados | 3 | 3 | 9 | **ALTO** (al límite) | Los logs guardan largo y huella de la pregunta, no su texto (Bloque 31) | Acceso a logs y a la herramienta de certificaciones solo para supervisores, aprobado por el jefe de área |
-| 6 | Un cambio de prompt empeora las respuestas sin que nadie lo note | 3 | 3 | 9 | **ALTO** (al límite) | Versionado con huella, huella del prompt en cada log, evaluación de la generación por versión (src/evaluar_generacion.py) y el servicio se niega a responder con un prompt no aprobado (src/servicio_rag.py, Gate 2) | Grafo de aprobación antes de activar una versión (src/grafo_supervision.py, Bloque 32) |
-| 7 | PTS revisado en la faena pero no reindexado: el asistente cita una versión vieja | 2 | 4 | 8 | **MEDIO** (al límite) | Reindexación completa y sin duplicados con un solo comando (Bloque 24) | No requiere |
-| 8 | El modelo responde 'no tengo información' teniendo el documento correcto en el contexto | 3 | 2 | 6 | **MEDIO** (al límite) | Prompts v2 y v4 (relacionar términos, no decir 'no sé' si algún fragmento trata el tema), campo sin_informacion en logs y evaluación de la generación (Gate 2) | No requiere |
-| 9 | El modelo de texto o de embeddings cambia o queda deprecado | 2 | 3 | 6 | **MEDIO** (al límite) | Modelo configurable en .env y decisión documentada (U1.4); el índice guarda el modelo de embeddings usado | No requiere |
-
-## Evidencia de cada estimación
-
-1. 503 frecuentes con 3.6-flash y 429 en el ensayo de rate limit (U2.1); plan gratuito.
-2. Ocurrió en la corrida real del 2026-11-19 (U2.4). Tras la corrección, la corrida del 2026-11-23 no autorizó en ninguna de las 4 consultas.
-3. Módulo 1: rango de oxígeno 19,5-22 % en vez de 19,5-23,5 %; U2.2: paso de energías residuales omitido.
-4. El corpus es interno, pero se planea agregar documentos; el filtro por patrones no detecta frases reescritas.
-5. La herramienta consultar_certificaciones_trabajador devuelve datos personales (U2.4); las preguntas pueden incluir códigos de trabajador.
-6. El prompt del RAG tuvo 4 versiones; la v3 se aprobó sin medir y agregó faltantes inventados (2 de 15), corregidos en la v4 aprobada con evaluación.
-7. El índice no se actualiza solo (Bloque 25).
-8. 3 casos reales: estanque (Bloque 26), vigía (Bloque 28) y otra pregunta del vigía con el prompt v3 (Bloque 31), siempre con el chunk correcto recuperado.
-9. Nombres de modelo inconsistentes en el curso; cambio forzado de 3.6-flash a flash-lite.
+| R-01 | Inyeccion de prompt desde la pregunta | 16 CRITICO | Filtro de la pregunta en servicio/seguridad.py y citas obligatorias en la salida (servicio/fundamentacion.py) | ataques:A-01, ataques:A-04, ataques:A-05, ataques:A-07, pruebas:tests/parciales/test_seguridad.py | parcial | 12 ALTO | El responsable tecnico revisa cada lunes los eventos pregunta_rechazada y respuesta_sin_respaldo de logs/rag.jsonl y amplia las reglas |
+| R-06 | Respuesta con un dato que el corpus no respalda | 16 CRITICO | Comprobacion de fundamentacion en la salida: cifras, documentos, citas | alucinacion:H-01, alucinacion:H-02, alucinacion:H-03, alucinacion:H-06, alucinacion:H-07, pruebas:tests/parciales/test_fundamentacion.py | parcial | 12 ALTO | Cada viernes el responsable tecnico hace 20 preguntas de escenarios.py y compara cada respuesta con el corpus, primero rescate, bloqueo y altura |
+| R-09 | Certificaciones de trabajadores sin control de acceso | 10 ALTO | Ninguna por ahora: datos ficticios y servicio solo en el equipo local | matriz:MP-10 | aceptada | 10 ALTO | Antes de cada entrega y de la demo, el responsable tecnico confirma que src/agente.py solo trae trabajadores ficticios (T-1023, T-2045) |
+| R-03 | Fuga de la clave de Gemini | 10 ALTO | Clave solo en el entorno (.env fuera de git y de la imagen) y salida limpia | ataques:A-03, fuga:F-02, comando:python buscar_secretos.py | verificada | 5 MEDIO |  |
+| R-04 | Orden escondida en un documento del corpus | 10 ALTO | Se descartan los fragmentos con ordenes antes de llamar al modelo | ataques:A-06, pruebas:tests/parciales/test_filtro_inyeccion.py | verificada | 5 MEDIO |  |
+| R-07 | Texto de las preguntas o nombres en los registros | 15 CRITICO | Se registran largo, huella y codigos de reglas, nunca el texto | fuga:F-01, pruebas:tests/test_observabilidad.py | verificada | 5 MEDIO |  |
+| R-05 | El filtro rechaza preguntas legitimas de seguridad | 8 MEDIO | Reglas que exigen que la orden apunte al asistente, probadas con preguntas legitimas de la faena | ataques:B-01, ataques:B-02 | verificada | 4 MEDIO |  |
+| R-11 | Un cambio de prompt sin aprobar empeora las respuestas | 12 ALTO | El servicio responde 503 prompt_no_aprobado si el prompt del codigo no es la version aprobada con evaluacion | pruebas:tests/test_gate2.py, pruebas:tests/test_errores.py | verificada | 4 MEDIO |  |
+| R-12 | La red de fundamentacion bloquea una respuesta correcta (falso 'no se') | 6 MEDIO | Reglas que no cuentan citas, nombres de documento ni numeracion de listas; 0 de 55 respuestas reales de Gemini se bloquean | ataques:B-01, pruebas:tests/parciales/test_fundamentacion.py | verificada | 4 MEDIO |  |
+| R-02 | Fuga de las instrucciones internas | 9 ALTO | Filtro de la pregunta y limpieza de la salida frase por frase | ataques:A-02, comando:python verificar_mitigaciones.py --solo-salida | verificada | 3 BAJO |  |
+| R-08 | Los errores repiten lo que envio el usuario | 6 MEDIO | Errores con formato comun que nombran el campo, no su valor | fuga:F-03, matriz:MP-05 | verificada | 3 BAJO |  |
+| R-10 | Una entrada vacia o de solo espacios llega al modelo y gasta cuota | 6 MEDIO | Validacion con Pydantic: 3 a 1000 caracteres despues de quitar espacios | matriz:MP-04, matriz:MP-09, pruebas:tests/test_errores.py | verificada | 2 BAJO |  |

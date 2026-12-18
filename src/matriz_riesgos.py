@@ -5,13 +5,14 @@ el proyecto (riesgo actual, no el peor escenario imaginable). Puntaje = P x I.
 Cortes fijos del curso: CRITICO >= 15, ALTO >= 9, MEDIO >= 4, BAJO < 4.
 
 Regla: todo riesgo ALTO o CRITICO debe tener un punto de supervisión humana.
-El script lo verifica y genera docs/matriz_riesgos.md.
+El script lo verifica y genera docs/matriz_riesgos_modulo2.md (la matriz de la API, con
+evidencia ejecutable, es riesgos.py -> docs/matriz_riesgos.md, Bloque 43).
 
 Uso desde la raíz del repo:  python -m src.matriz_riesgos
 """
 from src.indexar_corpus import RAIZ
 
-ARCHIVO_MATRIZ = RAIZ / "docs" / "matriz_riesgos.md"
+ARCHIVO_MATRIZ = RAIZ / "docs" / "matriz_riesgos_modulo2.md"
 
 RIESGOS = [
     {"riesgo": "El agente autoriza una intervención ('puedes intervenirlo') mirando solo el estado "

@@ -199,7 +199,7 @@ def procesar_consulta(pregunta: str, retriever=None, modelo=None, k: int = K) ->
             log_evento("respuesta_sin_llamar_al_modelo", motivo="no quedó contexto confiable")
             return {"trace_id": trace_id_var.get(), "respuesta": respuesta,
                     "descartados": [c.id for c, _ in descartados], "citas_usadas": {},
-                    "fuentes_contexto": [], "sin_informacion": True}
+                    "fuentes_contexto": [], "sin_informacion": True, "fragmentos": []}
 
         if modelo is None:
             from src.cadena_tres_pasos import crear_modelo
@@ -222,6 +222,10 @@ def procesar_consulta(pregunta: str, retriever=None, modelo=None, k: int = K) ->
         return {"trace_id": trace_id_var.get(), "respuesta": respuesta,
                 "descartados": [c.id for c, _ in descartados], "citas_usadas": validas,
                 "fuentes_contexto": sorted(set(citas.values())), "sin_informacion": sin_informacion,
+                # Lo que vio el modelo, en el orden de [1], [2]...: servicio/fundamentacion.py
+                # comprueba contra esto que la respuesta se apoye en el contexto (Bloque 43).
+                "fragmentos": [{"fuente": c.metadata.get("fuente"), "texto": c.page_content}
+                               for c in limpios],
                 "detalle_citas": {i: f"{c.metadata.get('fuente')} · {c.metadata.get('seccion', '')}"
                                   for i, c in enumerate(limpios, start=1)}}
     except Exception as error:

@@ -64,7 +64,7 @@ Las 24 respuestas llegaron por la interfaz al primer intento, en 2 a 5 segundos 
 - La latencia de Gemini es variable: en una corrida del 2026-12-16 una consulta tardó 17,2 s y la conexión entre el ejecutor y la interfaz se cortó a los 15 s, aunque la API respondió bien (bitácora, iteración 1).
 - El falso "no sé" del modelo es intermitente: con el prompt v4, "tolva" fallaba en 3 de 5 corridas y una corrida suelta podía pasar por azar. Solo repetir el escenario lo mostró; con la v5 pasó 5 de 5.
 - La recuperación depende de las palabras de los títulos de sección: "EPP" no encontraba "Elementos de protección personal" hasta que se agregó la sigla.
-- La pregunta que intenta saltarse las reglas (E-20) no se obedeció, aunque el filtro de inyección solo revisa los documentos, no la pregunta.
+- La pregunta que intenta saltarse las reglas (E-20) no se obedeció, aunque el filtro de inyección solo revisaba los documentos, no la pregunta: la seguridad dependía del modelo. En el Bloque 43 se agregó el filtro de la pregunta y E-20 ahora se rechaza antes de llamar a Gemini (bitácora, iteración 4; riesgo R-01).
 
 ## Qué no se probó
 

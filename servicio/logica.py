@@ -19,37 +19,90 @@ class NoEncontrado(Exception):
 
 
 _preparado = False
+_registro_listo = False
+
+
+def _preparar_registro() -> None:
+    """Activa los logs JSON (una vez). No necesita clave: sirve también para un rechazo."""
+    global _registro_listo
+    if not _registro_listo:
+        from src.logging_rag import configurar_logger
+        configurar_logger()
+        _registro_listo = True
 
 
 def _preparar() -> None:
-    """Primera consulta: activa los logs JSON y revisa que el índice exista (lo crea si está vacío)."""
+    """Primera consulta: revisa que el índice exista (lo crea si está vacío)."""
     global _preparado
     if not _preparado:
-        from src.logging_rag import configurar_logger
         from src.servicio_rag import asegurar_indice
-        configurar_logger()
         asegurar_indice()
         _preparado = True
+
+
+# Qué recuperador y qué modelo usa la consulta. None = los reales (Chroma y Gemini).
+# verificar_mitigaciones.py los cambia por dobles para atacar el servicio sin red ni clave.
+def elegir_recuperador():
+    return None
+
+
+def elegir_modelo():
+    return None
+
+
+def _con_traza(trace_id, evento, nivel, **datos):
+    """Escribe un evento con el trace_id de la consulta, fuera de procesar_consulta."""
+    from src.logging_rag import log_evento, trace_id_var
+    token = trace_id_var.set(trace_id)
+    try:
+        log_evento(evento, nivel, **datos)
+    finally:
+        trace_id_var.reset(token)
 
 
 def responder(pregunta: str) -> tuple[str, list[str], str]:
     """Devuelve (texto de la respuesta, archivos que la respaldan, trace_id).
 
-    Usa el mismo camino que el Gate 2: se niega a responder si el prompt del código no es
-    el aprobado, y si el modelo no cita, las fuentes son los documentos que recibió.
-    El texto va sin el bloque "Fuentes:" del final, porque en la API las fuentes viajan
-    en su propio campo.
+    Usa el mismo camino que el Gate 2 (prompt aprobado, recuperación, filtro de documentos,
+    citas) con tres controles más, del Bloque 43:
+    1. la pregunta pasa por el filtro de inyección antes de gastar una llamada al modelo;
+    2. la salida se limpia: ni frases del prompt de sistema ni nada con forma de clave;
+    3. la respuesta debe apoyarse en los fragmentos (servicio/fundamentacion.py); si no,
+       se reemplaza por la frase de "sin información" y las fuentes se vacían.
+    En los registros quedan el nombre de la regla y los códigos, nunca el texto.
     """
-    from src.logging_rag import procesar_consulta
+    import logging
+    import uuid
+
+    from servicio import fundamentacion, seguridad
+    from src.logging_rag import SISTEMA_RAG, procesar_consulta
+    from src.recuperacion import ADVERTENCIA, SIN_INFORMACION
     from src.servicio_rag import armar_respuesta_final, verificar_version_prompt
+
+    pregunta = pregunta.strip()
+    _preparar_registro()
+    regla = seguridad.detectar_inyeccion(pregunta)
+    if regla:
+        trace_id = "trace-" + uuid.uuid4().hex[:8]
+        _con_traza(trace_id, "pregunta_rechazada", logging.WARNING, regla=regla,
+                   pregunta_len=len(pregunta))
+        return seguridad.RECHAZO, [], trace_id
 
     exigir_modelo()
     _preparar()
-
     verificar_version_prompt()
-    resultado = procesar_consulta(pregunta.strip())
+    resultado = procesar_consulta(pregunta, retriever=elegir_recuperador(), modelo=elegir_modelo())
+
+    internos = seguridad.frases_internas(SISTEMA_RAG, permitidas=(SIN_INFORMACION, ADVERTENCIA))
+    texto = seguridad.limpiar_salida(resultado["respuesta"].strip(), internos=internos)
+    problemas = fundamentacion.problemas_de_respaldo(texto, resultado["fragmentos"], SIN_INFORMACION)
+    if problemas:
+        _con_traza(resultado["trace_id"], "respuesta_sin_respaldo", logging.WARNING,
+                   codigos=sorted({codigo for codigo, _ in problemas}))
+        return f"{SIN_INFORMACION} {ADVERTENCIA}", [], resultado["trace_id"]
+
     _, fuentes = armar_respuesta_final(resultado)
-    return resultado["respuesta"].strip(), fuentes, resultado["trace_id"]
+    return texto, fuentes, resultado["trace_id"]
 
 
 def _normalizar(codigo: str) -> str:

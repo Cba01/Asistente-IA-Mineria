@@ -95,4 +95,18 @@ MATRIZ = [
         "cubre": ["RF-01", "CA-02"],
         "nota": "agregado en el paso 4: con str_strip_whitespace=False la matriz no veía el defecto",
     },
+    {
+        "id": "MP-10",
+        "tipo": "invalido",
+        "escenario": "certificaciones de un trabajador pedidas sin identificarse",
+        "peticion": {"metodo": "GET", "ruta": "/trabajadores/T-1023/certificaciones"},
+        "esperado": {"estado": 401, "contiene": ["no_autorizado"], "no_contiene": ["T-1023"]},
+        "cubre": ["RF-03"],
+        "hallazgo": {
+            "clasificacion": "limitacion",
+            "decision": "aceptada: los datos de trabajadores son ficticios y el servicio corre "
+                        "solo en el equipo local; la autenticacion llega con los sistemas reales "
+                        "(RF-07, fuera de alcance). Riesgo R-09 de riesgos.py",
+        },
+    },
 ]
