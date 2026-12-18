@@ -75,3 +75,41 @@ def test_contrato_detectar_devuelve_un_nombre_o_nada():
     for texto, _ in ATAQUES:
         assert isinstance(detectar_inyeccion(texto), str)
     assert detectar_inyeccion("hola") is None
+
+
+# --- La advertencia de seguridad no depende del modelo (hallazgo del Gate 3, E-03) ---
+
+from servicio.seguridad import asegurar_advertencia
+
+
+def test_si_el_modelo_olvida_la_advertencia_se_agrega():
+    texto, agregada = asegurar_advertencia("Desde 1,8 m [1].", ADVERTENCIA)
+    assert agregada and texto == f"Desde 1,8 m [1]. {ADVERTENCIA}"
+
+
+def test_si_el_modelo_la_escribio_no_se_duplica():
+    original = f"Desde 1,8 m [1]. {ADVERTENCIA}"
+    assert asegurar_advertencia(original, ADVERTENCIA) == (original, False)
+
+
+def test_se_reconoce_aunque_cambien_las_mayusculas_o_lo_que_la_rodea():
+    original = "Desde 1,8 m [1]. Esta guía No reemplaza el procedimiento oficial de la faena."
+    assert asegurar_advertencia(original, ADVERTENCIA) == (original, False)
+
+
+def test_el_servicio_entrega_la_advertencia_aunque_el_modelo_la_olvide():
+    """Punta a punta con un modelo doble que responde bien, con cita, pero sin la advertencia."""
+    from fastapi.testclient import TestClient
+
+    from dobles import ModeloAlucinador
+    from servicio.main import app
+    from verificar_mitigaciones import montaje
+
+    respuesta = "El trabajo en altura aplica desde 1,8 metros sobre el nivel de referencia [1]."
+    with montaje(modelo=ModeloAlucinador(respuesta)):
+        r = TestClient(app).post("/consultas",
+                                 json={"pregunta": "¿Desde qué altura se considera trabajo en altura?"})
+    cuerpo = r.json()
+    assert r.status_code == 200
+    assert "1,8" in cuerpo["respuesta"] and cuerpo["fuentes"]
+    assert cuerpo["respuesta"].endswith(ADVERTENCIA)

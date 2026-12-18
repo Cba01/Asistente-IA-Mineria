@@ -88,3 +88,18 @@ def frases_internas(sistema, permitidas=(), minimo=25):
                 continue
             frases.append(frase)
     return frases
+
+
+def asegurar_advertencia(texto, advertencia):
+    """Devuelve (texto, agregada). Si el modelo olvidó la advertencia, la agrega al final.
+
+    La advertencia de seguridad no puede depender de que el modelo cumpla el prompt
+    (en el Gate 3 Gemini la omitió en algunas corridas de E-03). Se reconoce por su
+    parte central, sin importar mayúsculas, para no duplicarla si el modelo la escribió
+    con otras palabras alrededor.
+    """
+    nucleo = "no reemplaza el procedimiento oficial"
+    if nucleo in texto.lower():
+        return texto, False
+    return f"{texto.rstrip()} {advertencia}", True
+

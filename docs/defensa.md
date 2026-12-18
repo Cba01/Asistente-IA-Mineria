@@ -23,9 +23,10 @@ la versión aprobada: si alguien lo cambió sin evaluarlo, responde 503 (D-05). 
 busca en Chroma los fragmentos más parecidos, cortados por sección (D-04), y descarta los que
 traen órdenes escondidas. Gemini 3.5 flash-lite redacta con citas (D-02). Al final, la salida se
 limpia y se comprueba: si cita una cifra, un documento o una cita que los fragmentos no tienen,
-se reemplaza por "sin información" (D-07). Elegí RAG y no fine-tuning porque el problema son
+se reemplaza por "sin información" (D-07), y si le falta la advertencia de seguridad, el
+código la agrega (D-10). Elegí RAG y no fine-tuning porque el problema son
 hechos que cambian (D-03). Todos los errores tienen la misma forma (D-06), y la referencia de la
-API se genera ejecutando 13 ejemplos (D-09). Hay 9 decisiones registradas, con sus alternativas
+API se genera ejecutando 13 ejemplos (D-09). Hay 10 decisiones registradas, con sus alternativas
 y su costo. El flujo usa LangChain, y la aprobación humana de los prompts, LangGraph.
 
 ## 3. Riesgos y límites (2 min)
@@ -57,7 +58,7 @@ Lo que se dice en cada paso está en `ensayo_demo.py`. Si algo falla en vivo, se
 
 ## 5. Cierre (1 min)
 
-Lo que entrego funciona de punta a punta en contenedores, tiene 320 pruebas automáticas y dice
+Lo que entrego funciona de punta a punta en contenedores, tiene 324 pruebas automáticas y dice
 con claridad lo que no hace. Con una semana más, atacaría primero el falso "sin información" de
 LIM-05, porque es el que vio una persona real, y agregaría al corpus los documentos que faltan,
 como izaje. Lo que no cambiaría es que el servicio falle a la vista en vez de responder algo

@@ -144,8 +144,11 @@ if __name__ == "__main__":
         igual = firma(primera) == firma(segunda)
         print("Segunda corrida: " + ("mismos resultados" if igual else "RESULTADOS DISTINTOS"))
         if not igual:
-            for a, b in zip(firma(primera), firma(segunda)):
+            for ra, rb in zip(primera, segunda):
+                a, b = firma([ra])[0], firma([rb])[0]
                 if a != b:
                     print(f"   {a[0]}: primera {'pasa' if a[2] else 'falla'}, segunda {'pasa' if b[2] else 'falla'}")
+                    for motivo in ra["motivos"] + rb["motivos"]:
+                        print(f"      -> {motivo}")
         todo_bien = todo_bien and igual
     sys.exit(0 if todo_bien else 1)

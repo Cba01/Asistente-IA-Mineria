@@ -114,3 +114,19 @@ la anterior queda como reemplazada y la nueva toma el número siguiente.
   errores ni los datos que existen.
 - **Costo:** Para que sea repetible, las consultas con contenido salen de los dobles y no de
   Gemini, y la fecha de los vencimientos queda fija; cada operación nueva exige un ejemplo.
+
+## D-10 La advertencia de seguridad la garantiza el código
+
+- **Estado:** vigente
+- **Contexto:** El prompt pide terminar siempre con "no reemplaza el procedimiento oficial", pero
+  en el Gate 3 Gemini la omitió en algunas corridas del escenario E-03 aunque la respuesta y la
+  fuente eran correctas. Un aviso de seguridad no puede quedar al azar del modelo.
+- **Decisión:** Después de la fundamentación, servicio/seguridad.py revisa si la respuesta trae la
+  advertencia y, si falta, la agrega al final; el log registra el evento advertencia_agregada,
+  sin texto.
+- **Alternativas descartadas:** Reforzar el prompt: obliga a evaluar y aprobar otra versión y
+  sigue dependiendo del modelo. Rechazar la respuesta: castiga una respuesta correcta por el
+  aviso.
+- **Costo:** Si el modelo escribe el aviso con otras palabras, aparece dos veces; se reconoce por
+  su parte central para que eso pase lo menos posible.
+

@@ -101,6 +101,9 @@ def responder(pregunta: str) -> tuple[str, list[str], str]:
                    codigos=sorted({codigo for codigo, _ in problemas}))
         return f"{SIN_INFORMACION} {ADVERTENCIA}", [], resultado["trace_id"]
 
+    texto, agregada = seguridad.asegurar_advertencia(texto, ADVERTENCIA)
+    if agregada:
+        _con_traza(resultado["trace_id"], "advertencia_agregada", logging.INFO)
     _, fuentes = armar_respuesta_final(resultado)
     return texto, fuentes, resultado["trace_id"]
 

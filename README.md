@@ -314,6 +314,7 @@ El detalle de cada una, con el contexto, las alternativas descartadas y lo que c
 - **Defensa en capas y fundamentación (D-07).** Se revisan la pregunta, los documentos y la salida, y una respuesta sin respaldo se reemplaza por "sin información".
 - **Dos contenedores (D-08).** La interfaz solo llama a la API: no tiene la clave ni acceso al modelo.
 - **Referencia de la API generada (D-09).** `docs/api.md` sale de ejecutar ejemplos contra el servicio, y `python generar_api_md.py --comprobar` avisa si quedó vieja.
+- **La advertencia de seguridad la pone el código (D-10).** Si Gemini olvida el aviso de que no reemplaza el procedimiento oficial, el servicio lo agrega.
 
 ---
 

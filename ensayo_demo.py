@@ -30,8 +30,9 @@ PUERTOS = {"con_modelo": 8000, "sin_modelo": 8001}
 WINDOWS = os.name == "nt"
 MINUTOS_DE_DEMO = 2
 SEGUNDOS_POR_PASO = 8
-# Gemini tarda unos 2,5 s (docs/latencia_costo_rag.md) y llegó a 17 s una vez (Bloque 40).
-TOPE_DE_RESPUESTA = 15.0
+# Gemini tarda unos 2,5 s (docs/latencia_costo_rag.md), pero en el Gate 3 dio entre 9 y 26 s.
+# El tope solo detecta un paso colgado; que la demo quepa en su tiempo lo controla MINUTOS_DE_DEMO.
+TOPE_DE_RESPUESTA = 30.0
 PREGUNTA = "¿Qué debo hacer antes de cambiar un rodillo de la correa?"
 TRAZA = re.compile(r"trace-[0-9a-f]{8}")
 # En Windows, los dos pasos con Gemini sumaron entre 11 y 18,5 s según la corrida (ensayos del
