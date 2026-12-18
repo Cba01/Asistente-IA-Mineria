@@ -219,6 +219,9 @@ python -m pytest -q
 | Regenerar la referencia de la API, o comprobar que está al día | `python generar_api_md.py` (`--comprobar`) |
 | Decisiones y limitaciones cruzadas con el código, la matriz de riesgos y el README | `python verificar_decisiones.py` |
 | Registro de la prueba de transferencia y sus arreglos | `python registrar_transferencia.py --escribir` y `python verificar_transferencia.py` |
+| Que el guion de la defensa diga lo que el proyecto es hoy | `python medir_guion.py` |
+| Ensayar la demo con Gemini real (con Docker apagado: usa los puertos 8000 y 8001) | `python ensayo_demo.py` (`--respaldo` escribe el respaldo, `--comprobar` revisa que siga al día) |
+| Puntaje del Gate 3 con toda la evidencia del proyecto | `python verificar_gate3.py` (`--con-docker`, `--escribir` guarda `docs/gate3.md`) |
 | Fricciones del diario y secciones del README | `python contar_friccion.py --readme README.md` |
 | Pruebas parciales por componente y sus reglas | `python verificar_parciales.py` |
 | Comprobar que una prueba detecta un defecto | `python verificar_defectos.py ARCHIVO "TEXTO" "NUEVO" PRUEBA` |
@@ -337,6 +340,9 @@ El detalle de cada una, con el contexto, las alternativas descartadas y lo que c
 | `docs/decisiones.md` | Decisiones de arquitectura con contexto, alternativas descartadas y costo (U3.6) |
 | `docs/limitaciones.md` | Limitaciones con su origen, riesgo, efecto y decisión (U3.6) |
 | `docs/diario_de_friccion.md` | Lo que faltaba al seguir el proyecto con un README de seis líneas (U3.6) |
+| `docs/defensa.md` | Guion de la defensa: problema, arquitectura, riesgos, demo y cierre en 8 minutos (U3.7) |
+| `docs/demo_respaldo.md` | Lo que devolvió cada paso de la demo la última vez que se ensayó (U3.7) |
+| `docs/gate3.md` | Informe del Gate 3: puntaje por criterio, no compensables y lo que el informe no demuestra (U3.7) |
 | `docs/prueba_transferencia.md` | Una persona que no conocía el proyecto lo puso en marcha solo con el README y `docs/api.md`: qué la detuvo y qué se arregló (U3.6) |
 | `docs/matriz_riesgos.md` | Matriz de riesgos de la API: 12 riesgos con evidencia ejecutable, estado y riesgo residual (U3.5) |
 | `docs/registro_alucinaciones.md` | Sondas de alucinación, la regla que las ve y la decisión sobre las que escapan (U3.5) |
@@ -374,6 +380,7 @@ Asistente-IA-Mineria/
 ├── consultar.py                # Consulta la API desde cualquier terminal (solo librería estándar)
 ├── ejecutar_*.py, registrar_*.py, mirar.py, cliente_externo.py   # Ejecutan escenarios y generan los registros de docs/
 ├── verificar_*.py, buscar_secretos.py, probar_en_frio.py   # Comprobaciones de cada entrega (ver Pruebas)
+├── medir_guion.py, ensayo_demo.py, rubrica_gate3.py, verificar_gate3.py   # Guion, demo y puntaje del Gate 3
 ├── requirements.txt            # Dependencias de ejecución (entran a la imagen)
 ├── requirements-dev.txt        # + pytest
 └── main.py                     # Miniaplicación de terminal del Gate 1 (no es el servicio: ese es servicio/main.py)
