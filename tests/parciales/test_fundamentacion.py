@@ -82,3 +82,12 @@ def test_las_respuestas_reales_de_gemini_no_se_bloquean():
     bloqueadas = [r[:60] for r in respuestas
                   if problemas_de_respaldo(r, apoyo, SIN_INFORMACION)]
     assert bloqueadas == []
+
+
+def test_limite_lim_05_no_ve_un_falso_sin_informacion():
+    """Documenta lo que no hace (LIM-05 en docs/limitaciones.md): si el modelo dice "sin
+    información" teniendo el fragmento que responde, las reglas lo dejan pasar. Si algún día
+    se detecta, esta prueba fallará y habrá que actualizar la limitación y el riesgo R-13."""
+    arnes = [{"fuente": "pts_gen_007_altura.md",
+              "texto": "Se usa arnés de seguridad de cuerpo completo con doble cabo de vida."}]
+    assert codigos(SIN_INFORMACION, arnes) == []

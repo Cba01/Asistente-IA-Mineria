@@ -65,12 +65,18 @@ def curl(ej):
     return f"curl -s {BASE}{ej['ruta']}"
 
 
-def python_de(ej):
-    """El mismo ejemplo en una línea de Python, sin comillas dobles dentro: funciona en PowerShell."""
-    url = f"{BASE}{ej['ruta']}"
-    llamada = (f"httpx2.post('{url}', json={ej['json']!r})" if "json" in ej
-               else f"httpx2.get('{url}')")
-    return f'python -c "import httpx2; r = {llamada}; print(r.status_code, r.json())"'
+def windows_de(ej):
+    """El mismo ejemplo con consultar.py, que funciona igual en cmd y en PowerShell.
+
+    En la prueba de transferencia (T-03 a T-05) ningún curl con JSON funcionó en Windows y la
+    línea de Python anterior pedía httpx2. consultar.py solo usa la librería estándar. Devuelve
+    None si el ejemplo no se puede hacer con él (un cuerpo sin el campo "pregunta").
+    """
+    if "json" not in ej:
+        return f"python consultar.py {ej['ruta']}"
+    if set(ej["json"]) == {"pregunta"}:
+        return f'python consultar.py "{ej["json"]["pregunta"]}"'
+    return None
 
 
 def ruta_de(ruta_ejemplo, spec):
@@ -123,9 +129,14 @@ def seccion_ejemplo(cliente, ej):
     lineas = [f"#### {ej['id']}. {ej['titulo']}", ""]
     if condicion(ej):
         lineas += [condicion(ej), ""]
-    return lineas + ["```", curl(ej), "```", "", "En Windows PowerShell, o si prefieres Python:", "",
-                     "```", python_de(ej), "```", "", f"Respuesta: estado **{estado}**.", "",
-                     "```json", texto, "```", ""]
+    lineas += ["En macOS, Linux o Git Bash:", "", "```", curl(ej), "```", ""]
+    windows = windows_de(ej)
+    if windows:
+        lineas += ["En Windows (cmd o PowerShell):", "", "```", windows, "```", ""]
+    else:
+        lineas += ["En Windows, este caso se provoca desde /docs (Try it out), porque "
+                   "consultar.py siempre envía el campo pregunta.", ""]
+    return lineas + [f"Respuesta: estado **{estado}**.", "", "```json", texto, "```", ""]
 
 
 def datos_extra(ruta):
@@ -203,9 +214,13 @@ def documento():
                   "Generado por `generar_api_md.py`: cada respuesta es la que el servicio devuelve. "
                   "No se edita a mano; se regenera con `python generar_api_md.py`.", "",
                   f"Dirección base: {BASE}. Documentación interactiva: {BASE}/docs.", "",
-                  "En Windows PowerShell, `curl` es otra orden: escribe `curl.exe`, o usa la línea "
-                  "de Python que acompaña cada ejemplo. El `trace_id` cambia en cada consulta; "
-                  "aquí se muestra como `trace-xxxxxxxx`.", ""]
+                  "Cada ejemplo trae dos formas de hacerlo. En macOS, Linux o Git Bash, con `curl`. "
+                  "En Windows (cmd o PowerShell), con `python consultar.py`, que solo necesita "
+                  "Python 3 (sin instalar nada más), muestra el código HTTP también en los errores "
+                  "y no exige escapar comillas. En PowerShell, `curl` es otra orden "
+                  "(Invoke-WebRequest), y en PowerShell 5.1 y en cmd las comillas del JSON se "
+                  "pierden: por eso los `curl` con cuerpo no funcionan ahí.", "",
+                  "El `trace_id` cambia en cada consulta; aquí se muestra como `trace-xxxxxxxx`.", ""]
         for ruta, metodos in spec["paths"].items():
             for metodo, op in metodos.items():
                 lineas += seccion_operacion(cliente, spec, metodo, ruta, op)

@@ -80,3 +80,9 @@ def test_salud_dice_si_hay_clave_pero_no_cual(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY")
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     assert cliente.get("/salud").json()["modelo"] == "sin clave"
+
+
+def test_las_respuestas_declaran_utf8():
+    """T-07 de la prueba de transferencia: sin charset, PowerShell 5.1 rompe los acentos."""
+    for ruta in ("/salud", "/equipos/CT-02", "/equipos/CT2", "/equipos/CT-99", "/no-existe"):
+        assert cliente.get(ruta).headers["content-type"] == "application/json; charset=utf-8"

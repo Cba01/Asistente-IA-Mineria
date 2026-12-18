@@ -29,8 +29,15 @@ CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
 MENSAJES = {404: "La ruta no existe.", 405: "Ese método no está permitido en esta ruta."}
 
 
+class JSONUtf8(JSONResponse):
+    """JSON que declara su codificación. Sin "charset=utf-8", PowerShell 5.1 lee la respuesta
+    como Latin-1 y los acentos salen rotos ("AnÃ¡lisis"): prueba de transferencia, T-07."""
+
+    media_type = "application/json; charset=utf-8"
+
+
 def error(estado: int, codigo: str, mensaje: str, **extra) -> JSONResponse:
-    return JSONResponse(status_code=estado, content={"codigo": codigo, "mensaje": mensaje, **extra})
+    return JSONUtf8(status_code=estado, content={"codigo": codigo, "mensaje": mensaje, **extra})
 
 
 async def entrada_invalida(request, exc):

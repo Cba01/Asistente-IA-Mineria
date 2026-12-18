@@ -24,6 +24,8 @@ De dónde sale cada riesgo:
 - R-10: el defecto del recorte de espacios que encontró la Matriz de Pruebas (MP-09).
 - R-11: riesgo 6 de la matriz del Módulo 2 (la v3 del prompt se aprobó sin medir).
 - R-12: lo crea la red de fundamentación de este bloque, igual que R-05 lo crea el filtro.
+- R-13: el riesgo 8 de la matriz del Módulo 2 (tres falsos "no sé"), E-22 en el Bloque 40 y la
+  observación T-01 de la prueba de transferencia, hecha por una persona real (Bloque 45).
   Con Gemini real se mide corriendo los 24 escenarios (ejecutar_escenarios.py).
 La matriz del Módulo 2 sigue en docs/matriz_riesgos_modulo2.md. Los riesgos que no aplican
 a este servicio (el agente que autoriza intervenir,
@@ -210,6 +212,24 @@ RIESGOS = [
         "evidencia": ["ataques:B-01", "pruebas:tests/parciales/test_fundamentacion.py"],
         "estado": "verificada",
         "residual": {"probabilidad": 2, "impacto": 2},
+    },
+    {
+        "id": "R-13",
+        "riesgo": "Falso 'sin informacion' intermitente con el fragmento correcto en el contexto",
+        "probabilidad": 5,
+        "impacto": 2,
+        "mitigacion": "Prompt v5 con la regla de cobertura, aprobado con evaluacion "
+                      "(E-22 paso de 2 de 5 a 5 de 5)",
+        "evidencia": ["pruebas:tests/parciales/test_prompt.py",
+                      "pruebas:tests/parciales/test_fundamentacion.py"],
+        "estado": "parcial",
+        "residual": {"probabilidad": 4, "impacto": 2},
+        "limites": ["T-01"],
+        "nota": "Con la v5, una de tres respuestas a la pregunta del arnes en la prueba de "
+                "transferencia (T-01) siguio siendo un falso 'sin informacion', y la red de "
+                "fundamentacion no lo detecta (LIM-05)",
+        "supervision": "En la muestra semanal de 20 preguntas, el responsable tecnico repite 3 "
+                       "veces cada 'sin informacion' de una pregunta que el corpus cubre",
     },
 ]
 

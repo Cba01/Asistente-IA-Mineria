@@ -13,11 +13,12 @@ from typing import Annotated
 from fastapi import FastAPI, Path
 
 from servicio import config, logica
-from servicio.errores import registrar
+from servicio.errores import JSONUtf8, registrar
 from servicio.esquemas import (PATRON_EQUIPO, PATRON_TRABAJADOR, CertificacionesTrabajador,
                                Consulta, ErrorRespuesta, EstadoEquipo, Respuesta)
 
 app = FastAPI(
+    default_response_class=JSONUtf8,  # charset=utf-8 en cada respuesta (T-07)
     title="Asistente IA de Seguridad Minera",
     version="0.3.0",
     description="Responde preguntas de seguridad minera citando los procedimientos y la "

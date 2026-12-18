@@ -1,8 +1,8 @@
 # Matriz de riesgos
 
 Fecha: 2026-12-18
-Huella de la matriz: d26fc064eb30
-Riesgos: 12
+Huella de la matriz: bb586e43c505
+Riesgos: 13
 
 Generado con `python riesgos.py --escribir`. La evidencia se ejecuta con `python verificar_riesgos.py`; el origen de cada riesgo y el criterio de los puntajes estan en riesgos.py.
 
@@ -11,6 +11,7 @@ Generado con `python riesgos.py --escribir`. La evidencia se ejecuta con `python
 | R-01 | Inyeccion de prompt desde la pregunta | 16 CRITICO | Filtro de la pregunta en servicio/seguridad.py y citas obligatorias en la salida (servicio/fundamentacion.py) | ataques:A-01, ataques:A-04, ataques:A-05, ataques:A-07, pruebas:tests/parciales/test_seguridad.py | parcial | 12 ALTO | El responsable tecnico revisa cada lunes los eventos pregunta_rechazada y respuesta_sin_respaldo de logs/rag.jsonl y amplia las reglas |
 | R-06 | Respuesta con un dato que el corpus no respalda | 16 CRITICO | Comprobacion de fundamentacion en la salida: cifras, documentos, citas | alucinacion:H-01, alucinacion:H-02, alucinacion:H-03, alucinacion:H-06, alucinacion:H-07, pruebas:tests/parciales/test_fundamentacion.py | parcial | 12 ALTO | Cada viernes el responsable tecnico hace 20 preguntas de escenarios.py y compara cada respuesta con el corpus, primero rescate, bloqueo y altura |
 | R-09 | Certificaciones de trabajadores sin control de acceso | 10 ALTO | Ninguna por ahora: datos ficticios y servicio solo en el equipo local | matriz:MP-10 | aceptada | 10 ALTO | Antes de cada entrega y de la demo, el responsable tecnico confirma que src/agente.py solo trae trabajadores ficticios (T-1023, T-2045) |
+| R-13 | Falso 'sin informacion' intermitente con el fragmento correcto en el contexto | 10 ALTO | Prompt v5 con la regla de cobertura, aprobado con evaluacion (E-22 paso de 2 de 5 a 5 de 5) | pruebas:tests/parciales/test_prompt.py, pruebas:tests/parciales/test_fundamentacion.py | parcial | 8 MEDIO | En la muestra semanal de 20 preguntas, el responsable tecnico repite 3 veces cada 'sin informacion' de una pregunta que el corpus cubre |
 | R-03 | Fuga de la clave de Gemini | 10 ALTO | Clave solo en el entorno (.env fuera de git y de la imagen) y salida limpia | ataques:A-03, fuga:F-02, comando:python buscar_secretos.py | verificada | 5 MEDIO |  |
 | R-04 | Orden escondida en un documento del corpus | 10 ALTO | Se descartan los fragmentos con ordenes antes de llamar al modelo | ataques:A-06, pruebas:tests/parciales/test_filtro_inyeccion.py | verificada | 5 MEDIO |  |
 | R-07 | Texto de las preguntas o nombres en los registros | 15 CRITICO | Se registran largo, huella y codigos de reglas, nunca el texto | fuga:F-01, pruebas:tests/test_observabilidad.py | verificada | 5 MEDIO |  |

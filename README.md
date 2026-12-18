@@ -11,13 +11,23 @@ La API tiene cuatro operaciones. La referencia completa, con una petición y la 
 - `GET /equipos/{codigo}`: estado y mantención de un equipo. El código son dos letras, un guion y dos dígitos; existen `CT-01`, `CT-02` y `CH-01`.
 - `GET /trabajadores/{codigo}/certificaciones`: cursos de un trabajador y avisos de vencimiento. El código es `T-` y cuatro dígitos; existen `T-1023` y `T-2045`.
 
-Un ejemplo de consulta para copiar, con el servicio arriba:
+Un ejemplo de consulta para copiar, con el servicio arriba. **En Windows (cmd o PowerShell)**, con `consultar.py`, que solo necesita Python 3 (sin instalar nada más) y muestra el código HTTP, las fuentes y también los errores:
+
+```text
+python consultar.py "¿Qué debo hacer antes de cambiar un rodillo de la correa?"
+python consultar.py /equipos/CT-02
+```
+
+En macOS, Linux o Git Bash (en PowerShell y en cmd este `curl` no funciona: las comillas del JSON se pierden):
 
 ```bash
 curl -X POST http://127.0.0.1:8000/consultas -H "Content-Type: application/json" -d '{"pregunta": "¿Qué debo hacer antes de cambiar un rodillo de la correa?"}'
 ```
+
+En PowerShell sin Python, `Invoke-RestMethod` funciona; `ConvertTo-Json -Depth 5` muestra la respuesta completa (sin él, PowerShell la recorta en una tabla y no se ven las fuentes). Los errores salen en rojo y sin el código HTTP: para verlos, usa `consultar.py`.
+
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/consultas -ContentType "application/json; charset=utf-8" -Body '{"pregunta": "¿Qué debo hacer antes de cambiar un rodillo de la correa?"}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/consultas -ContentType "application/json; charset=utf-8" -Body '{"pregunta": "¿Qué debo hacer antes de cambiar un rodillo de la correa?"}' | ConvertTo-Json -Depth 5
 ```
 
 > Proyecto de la *Especialización en Desarrollo con IA Generativa* (Accenture · Skillnest). Esta versión corresponde al **Módulo 3: Integración profesional** (camino al Gate 3).
@@ -92,7 +102,7 @@ Pregunta (validada: 3 a 1000 caracteres)
    cp .env.example .env             # macOS / Linux
    ```
 
-3. Abre `.env` y completa los valores. El archivo `.env` está en `.gitignore` y `.dockerignore`: **nunca se sube al repositorio ni entra a la imagen**; Compose lo lee al arrancar.
+3. Abre `.env` y completa los valores. El archivo `.env` está en `.gitignore` y `.dockerignore`: **nunca se sube al repositorio ni entra a la imagen**; Compose lo lee al crear los contenedores. Si cambias `.env` con los contenedores en marcha, recréalos con `docker compose up -d`: si no, la API sigue sin ver la clave.
 
 | Variable | Tipo | Obligatoria | De dónde sale | Si falta |
 |---|---|---|---|---|
@@ -142,8 +152,8 @@ El índice de Chroma vive en el volumen `indice` y los logs en el volumen `regis
 ## Cómo comprobar que funciona
 
 1. `docker compose ps` debe mostrar `api` e `interfaz` con estado `healthy`.
-2. `curl http://127.0.0.1:8000/salud` debe responder `{"estado":"ok","entorno":"desarrollo","modelo":"configurado"}`. Si dice `"sin clave"` no es un error del servicio: `GEMINI_API_KEY` está vacía, `POST /consultas` responderá 503 `modelo_no_configurado` y los equipos y trabajadores funcionan igual.
-3. Abre http://127.0.0.1:8080, pulsa el ejemplo **"¿Qué debo hacer antes de cambiar un rodillo de la correa?"** y luego **Preguntar**: debe aparecer una respuesta con citas [n] y la fuente pts_mec_014_correas.md (de `corpus/pts_mec_014_correas.md`).
+2. `curl http://127.0.0.1:8000/salud` (en Windows, `python consultar.py /salud`) debe responder `{"estado":"ok","entorno":"desarrollo","modelo":"configurado"}`. Si dice `"sin clave"` no es un error del servicio: `GEMINI_API_KEY` está vacía, `POST /consultas` responderá 503 `modelo_no_configurado` y los equipos y trabajadores funcionan igual.
+3. Desde la terminal, `python consultar.py "¿Qué debo hacer antes de cambiar un rodillo de la correa?"` debe mostrar `HTTP 200` y pts_mec_014_correas.md en `fuentes`. También desde la interfaz: abre http://127.0.0.1:8080, pulsa el ejemplo **"¿Qué debo hacer antes de cambiar un rodillo de la correa?"** y luego **Preguntar**: debe aparecer una respuesta con citas [n] y la fuente pts_mec_014_correas.md (de `corpus/pts_mec_014_correas.md`).
 4. Abre http://127.0.0.1:8000/docs y prueba `GET /equipos/{codigo}` con `CT-02`: debe indicar la mantención como `"vencido"`.
 5. Opcional, con Python y `requirements-dev.txt` instalados, los verificadores:
 
@@ -207,6 +217,8 @@ python -m pytest -q
 | Todas las pruebas (sin llamar a la API) | `python -m pytest -q` |
 | Que el README no mienta (secciones, variables, comandos, rutas, puertos, versión) | `python verificar_readme.py` |
 | Regenerar la referencia de la API, o comprobar que está al día | `python generar_api_md.py` (`--comprobar`) |
+| Decisiones y limitaciones cruzadas con el código, la matriz de riesgos y el README | `python verificar_decisiones.py` |
+| Registro de la prueba de transferencia y sus arreglos | `python registrar_transferencia.py --escribir` y `python verificar_transferencia.py` |
 | Fricciones del diario y secciones del README | `python contar_friccion.py --readme README.md` |
 | Pruebas parciales por componente y sus reglas | `python verificar_parciales.py` |
 | Comprobar que una prueba detecta un defecto | `python verificar_defectos.py ARCHIVO "TEXTO" "NUEVO" PRUEBA` |
@@ -325,6 +337,7 @@ El detalle de cada una, con el contexto, las alternativas descartadas y lo que c
 | `docs/decisiones.md` | Decisiones de arquitectura con contexto, alternativas descartadas y costo (U3.6) |
 | `docs/limitaciones.md` | Limitaciones con su origen, riesgo, efecto y decisión (U3.6) |
 | `docs/diario_de_friccion.md` | Lo que faltaba al seguir el proyecto con un README de seis líneas (U3.6) |
+| `docs/prueba_transferencia.md` | Una persona que no conocía el proyecto lo puso en marcha solo con el README y `docs/api.md`: qué la detuvo y qué se arregló (U3.6) |
 | `docs/matriz_riesgos.md` | Matriz de riesgos de la API: 12 riesgos con evidencia ejecutable, estado y riesgo residual (U3.5) |
 | `docs/registro_alucinaciones.md` | Sondas de alucinación, la regla que las ve y la decisión sobre las que escapan (U3.5) |
 | `docs/matriz_pruebas.md` | Matriz de Pruebas: escenarios válidos, inválidos y de borde con su resultado (U3.5) |
@@ -358,6 +371,7 @@ Asistente-IA-Mineria/
 ├── .env.example                # Variables necesarias, sin valores secretos
 ├── casos.py, escenarios.py, matriz_pruebas.py   # Casos de la API, escenarios de punta a punta y Matriz de Pruebas
 ├── ataques.py, alucinaciones.py, dobles.py, riesgos.py   # Batería de ataques, sondas, dobles y matriz de riesgos (U3.5)
+├── consultar.py                # Consulta la API desde cualquier terminal (solo librería estándar)
 ├── ejecutar_*.py, registrar_*.py, mirar.py, cliente_externo.py   # Ejecutan escenarios y generan los registros de docs/
 ├── verificar_*.py, buscar_secretos.py, probar_en_frio.py   # Comprobaciones de cada entrega (ver Pruebas)
 ├── requirements.txt            # Dependencias de ejecución (entran a la imagen)
@@ -394,6 +408,7 @@ Cada una está en `docs/limitaciones.md`, con dónde se descubrió, el riesgo qu
 - **LIM-02. No detecta una afirmación agregada sin cifras** a una respuesta correcta, como "el vigía puede entrar a rescatar" (sonda H-04).
 - **LIM-03. No detecta cifras escritas con letras** (sonda H-05). LIM-02 y LIM-03 se revisan a mano con una muestra semanal.
 - **LIM-04. Las certificaciones no piden identificarse** (escenario MP-10): los datos son ficticios y el servicio corre en el equipo local.
+- **LIM-05. A veces responde "sin información" a una pregunta que el corpus sí cubre** (prueba de transferencia, T-01): pasó una de tres veces con "¿Puedo trabajar en altura sin arnés si es solo un momento?". Si te ocurre con una pregunta de seguridad, repítela o revisa el documento que debería responderla.
 
 Otras limitaciones, de piezas que la API no expone o que vienen del Módulo 2:
 

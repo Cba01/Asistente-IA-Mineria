@@ -14,10 +14,15 @@ def test_curl_de_un_post_lleva_cabecera_y_cuerpo():
     assert "'{\"pregunta\": \"¿qué?\"}'" in orden
 
 
-def test_la_linea_de_python_no_lleva_comillas_dobles_dentro():
-    """PowerShell 5 borra las comillas dobles internas de un argumento."""
-    linea = g.python_de({"metodo": "POST", "ruta": "/consultas", "json": {"pregunta": "x"}})
-    assert linea.startswith('python -c "') and linea.count('"') == 2
+def test_la_forma_windows_usa_consultar_py_sin_json_que_escapar():
+    """T-03 a T-05: en PowerShell 5.1 y cmd las comillas del JSON se pierden."""
+    pregunta = {"metodo": "POST", "ruta": "/consultas", "json": {"pregunta": "¿Qué EPP uso?"}}
+    assert g.windows_de(pregunta) == 'python consultar.py "¿Qué EPP uso?"'
+    assert g.windows_de({"metodo": "GET", "ruta": "/salud"}) == "python consultar.py /salud"
+
+
+def test_un_cuerpo_sin_pregunta_no_tiene_forma_windows():
+    assert g.windows_de({"metodo": "POST", "ruta": "/consultas", "json": {"question": "x"}}) is None
 
 
 def test_regla_resume_longitud_y_formato():

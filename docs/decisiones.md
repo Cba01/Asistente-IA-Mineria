@@ -25,7 +25,8 @@ la anterior queda como reemplazada y la nueva toma el número siguiente.
 - **Alternativas descartadas:** Seguir con 3.6-flash: 20 consultas al día. Un modelo de otro
   proveedor: otra clave, otro SDK y rehacer las evaluaciones.
 - **Costo:** Mezcla idiomas y omite tildes a veces, y da falsos "no sé" con el fragmento
-  correcto en el contexto; se compensa con el prompt v5 y la evaluación de la generación.
+  correcto en el contexto (LIM-05); se compensa en parte con el prompt v5 y la evaluación de
+  la generación.
 
 ## D-03 RAG y no fine-tuning
 
