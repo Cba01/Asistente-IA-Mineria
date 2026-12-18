@@ -26,8 +26,13 @@ def entorno() -> str:
 
 
 def modelo_configurado() -> bool:
-    """Dice SI hay clave, nunca cuál es."""
-    return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    """Dice SI hay clave, nunca cuál es.
+
+    Solo GEMINI_API_KEY: es la que declara .env.example y la que compose.yaml pasa al
+    contenedor. Hasta el Bloque 44 también se aceptaba GOOGLE_API_KEY, un segundo nombre
+    para la misma clave que no estaba documentado en ningún lado (docs/diario_de_friccion.md, fila 7).
+    """
+    return bool(os.environ.get("GEMINI_API_KEY"))
 
 
 def exigir_modelo() -> None:

@@ -4,6 +4,22 @@ Servicio que responde consultas de seguridad para faenas mineras en Chile usando
 
 Se usa por una **API FastAPI** (con documentación interactiva) o por una **interfaz web mínima**, y todo se levanta con **Docker Compose**.
 
+La API tiene cuatro operaciones, documentadas en http://127.0.0.1:8000/docs cuando el servicio está arriba:
+
+- `GET /salud`: dice si el servicio está listo y si tiene la clave de Gemini (`"configurado"` o `"sin clave"`), sin mostrarla.
+- `POST /consultas`: recibe `{"pregunta": "..."}` (de 3 a 1000 caracteres, con la cabecera `Content-Type: application/json`) y devuelve `{"respuesta", "fuentes", "trace_id"}`. Es la única que necesita la clave de Gemini.
+- `GET /equipos/{codigo}`: estado y mantención de un equipo. El código son dos letras, un guion y dos dígitos; existen `CT-01`, `CT-02` y `CH-01`.
+- `GET /trabajadores/{codigo}/certificaciones`: cursos de un trabajador y avisos de vencimiento. El código es `T-` y cuatro dígitos; existen `T-1023` y `T-2045`.
+
+Un ejemplo de consulta para copiar, con el servicio arriba:
+
+```bash
+curl -X POST http://127.0.0.1:8000/consultas -H "Content-Type: application/json" -d '{"pregunta": "¿Qué debo hacer antes de cambiar un rodillo de la correa?"}'
+```
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/consultas -ContentType "application/json; charset=utf-8" -Body '{"pregunta": "¿Qué debo hacer antes de cambiar un rodillo de la correa?"}'
+```
+
 > Proyecto de la *Especialización en Desarrollo con IA Generativa* (Accenture · Skillnest). Esta versión corresponde al **Módulo 3: Integración profesional** (camino al Gate 3).
 
 > ⚠️ Las respuestas son orientativas: no reemplazan el procedimiento oficial de la faena ni las instrucciones del supervisor. Los PTS, equipos y trabajadores del proyecto son **ficticios**. Los documentos de normativa (DS 132, DS 594, Ley 16.744, DS 40) son **resúmenes propios**, no el texto oficial.
@@ -22,13 +38,16 @@ Cada consulta a `POST /consultas` sigue este camino:
 ```text
 Pregunta (validada: 3 a 1000 caracteres)
   │
-  ├─ 0. ¿El prompt del código es la versión aprobada?  ── no ──> 503, no responde
+  ├─ 0. ¿La pregunta intenta cambiar las reglas, pedir el prompt o la clave?  ── sí ──> "No puedo atender"
+  ├─ 0b. ¿El prompt del código es la versión aprobada?  ── no ──> 503, no responde
   ├─ 1. Embedding de la pregunta (gemini-embedding-001)
   ├─ 2. Búsqueda de los 3 chunks más parecidos en Chroma
   ├─ 3. Filtro de inyección de prompt: descarta chunks sospechosos (y lo registra)
   ├─ 4. Mensajes con roles separados: instrucciones (sistema) + contexto entre <contexto>
   ├─ 5. Generación (gemini-3.5-flash-lite) con citas [1], [2]...
   ├─ 6. Verificación de citas: detecta números inventados y respuestas sin citas
+  ├─ 7. Limpieza y fundamentación de la salida: sin frases del prompt ni claves; si cita
+  │     cifras o documentos que los fragmentos no tienen, o no cita nada ──> "sin información"
   │
   └─> JSON con "respuesta", "fuentes" (archivos del corpus) y "trace_id"
       Logs JSON con trace_id en logs/rag.jsonl (sin la pregunta ni la respuesta)
@@ -37,6 +56,7 @@ Pregunta (validada: 3 a 1000 caracteres)
 | Pieza | Archivo | Unidad |
 |---|---|---|
 | API FastAPI (contrato, lógica, errores, configuración) | `servicio/main.py`, `servicio/esquemas.py`, `servicio/logica.py`, `servicio/errores.py`, `servicio/config.py` | U3.2, U3.3 |
+| Defensas de entrada y salida | `servicio/seguridad.py`, `servicio/fundamentacion.py` | U3.5 |
 | Interfaz web mínima | `interfaz/main.py` | U3.3 |
 | Imágenes y composición | `Dockerfile`, `interfaz/Dockerfile`, `compose.yaml` | U3.3 |
 | Flujo RAG del Gate 2 | `src/servicio_rag.py`, `src/logging_rag.py`, `src/recuperacion.py` | Gate 2 |
@@ -50,7 +70,7 @@ Pregunta (validada: 3 a 1000 caracteres)
 - **Docker con Compose** (en Windows y macOS, Docker Desktop abierto). Comprueba con `docker compose version` y `docker ps`.
 - Los **puertos 8000 y 8080 libres** en tu equipo: 8000 para la API y 8080 para la interfaz.
 - **Una API key de Google Gemini** para hacer consultas. Es gratis y no pide tarjeta: en [Google AI Studio](https://aistudio.google.com), **Get API key → Create API key**. Sin ella el servicio arranca igual, pero solo responden los endpoints de equipos y trabajadores.
-- Opcional, para correr los verificadores y las pruebas: **Python 3.10 o superior** (probado con 3.13) y las librerías de `requirements-dev.txt` (ver [Desarrollo local](#desarrollo-local-sin-docker)).
+- Opcional, para las pruebas o para arrancar sin Docker: **Python 3.13** (la misma versión que usa la imagen) y las librerías de `requirements-dev.txt` (ver [Instalación para desarrollo](#instalación-para-desarrollo-sin-docker)).
 
 ---
 
@@ -76,9 +96,11 @@ Pregunta (validada: 3 a 1000 caracteres)
 
 | Variable | Tipo | Obligatoria | De dónde sale | Si falta |
 |---|---|---|---|---|
-| `GEMINI_API_KEY` | **Secreto** | Para consultar | Google AI Studio → Get API key | El servicio arranca; `/salud` dice `"sin clave"` y `POST /consultas` responde 503 |
-| `GEMINI_MODEL` | Configuración | No | Nombre de un modelo de texto de Gemini | Se usa `gemini-3.5-flash-lite` |
-| `ENTORNO` | Configuración | No | `desarrollo` o `produccion` | Se usa `desarrollo` |
+| `GEMINI_API_KEY` | **(secreto)** | Para consultar | Google AI Studio → Get API key | El servicio arranca; `/salud` dice `"sin clave"` y `POST /consultas` responde 503 |
+| `GEMINI_MODEL` | (configuración) | No | Nombre de un modelo de texto de Gemini | Se usa `gemini-3.5-flash-lite` |
+| `ENTORNO` | (configuración) | No | `desarrollo` o `produccion` | Se usa `desarrollo` |
+
+Solo se lee `GEMINI_API_KEY`: si en tu equipo tienes definida la variable GOOGLE_API_KEY (el nombre que usan otras herramientas de Google), el servicio no la toma como clave.
 
 > Para revisar la configuración usa `docker compose config --quiet`. Sin `--quiet`, el comando imprime el archivo con tu clave real a la vista.
 
@@ -105,6 +127,14 @@ La primera vez construye las dos imágenes (unos minutos: Chroma y LangChain son
 | `GET /trabajadores/{codigo}/certificaciones` | Cursos de un trabajador, por ejemplo `T-1023` | No |
 | `GET /salud` | Estado del servicio y si tiene la clave (sin mostrarla) | No |
 
+Sin Docker, con la [instalación para desarrollo](#instalación-para-desarrollo-sin-docker) hecha, se arranca solo la API (la interfaz queda fuera):
+
+```bash
+python -m uvicorn servicio.main:app --port 8000
+```
+
+El servicio es `servicio/main.py`; el `main.py` de la raíz es la miniaplicación de terminal del Gate 1. Sin Docker, el índice queda en `vectorstore/` y los logs en `logs/`, dentro del repositorio (los dos están en `.gitignore`).
+
 El índice de Chroma vive en el volumen `indice` y los logs en el volumen `registros`. En un equipo nuevo el índice empieza vacío: **la primera consulta indexa el corpus** (8 documentos, 44 chunks) y tarda unos segundos más; las siguientes ya no.
 
 ---
@@ -112,7 +142,7 @@ El índice de Chroma vive en el volumen `indice` y los logs en el volumen `regis
 ## Cómo comprobar que funciona
 
 1. `docker compose ps` debe mostrar `api` e `interfaz` con estado `healthy`.
-2. `curl http://127.0.0.1:8000/salud` debe responder `{"estado":"ok","entorno":"desarrollo","modelo":"configurado"}` (o `"sin clave"` si dejaste `GEMINI_API_KEY` vacía).
+2. `curl http://127.0.0.1:8000/salud` debe responder `{"estado":"ok","entorno":"desarrollo","modelo":"configurado"}`. Si dice `"sin clave"` no es un error del servicio: `GEMINI_API_KEY` está vacía, `POST /consultas` responderá 503 `modelo_no_configurado` y los equipos y trabajadores funcionan igual.
 3. Abre http://127.0.0.1:8080, pulsa el ejemplo **"¿Qué debo hacer antes de cambiar un rodillo de la correa?"** y luego **Preguntar**: debe aparecer una respuesta con citas [n] y la fuente pts_mec_014_correas.md (de `corpus/pts_mec_014_correas.md`).
 4. Abre http://127.0.0.1:8000/docs y prueba `GET /equipos/{codigo}` con `CT-02`: debe indicar la mantención como `"vencido"`.
 5. Opcional, con Python y `requirements-dev.txt` instalados, los verificadores:
@@ -143,24 +173,40 @@ docker compose down -v
 
 ---
 
-## Desarrollo local (sin Docker)
+## Instalación para desarrollo (sin Docker)
 
-Para trabajar en el código y correr las pruebas en tu equipo:
+Solo hace falta para ejecutar las pruebas y los verificadores, o para arrancar la API sin Docker. Desde la raíz del repositorio:
 
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1           # Windows PowerShell (en macOS/Linux: source venv/bin/activate)
-pip install -r requirements-dev.txt     # requirements.txt + pytest
-python -m src.verificar_entorno         # paquetes, clave (sin mostrarla), índice y prompt aprobado
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+```
+
+En Windows PowerShell la activación es `.venv\Scripts\Activate.ps1` (si dice que la ejecución de scripts está deshabilitada, ver [Problemas frecuentes](#problemas-frecuentes)).
+
+Hay dos archivos de dependencias: `requirements.txt` tiene solo lo que el servicio usa al ejecutarse (es lo que entra a la imagen) y `requirements-dev.txt` lo incluye y le suma pytest con su versión fija. Para desarrollar, instala siempre `requirements-dev.txt`.
+
+Para revisar la instalación (paquetes, clave sin mostrarla, índice y prompt aprobado): `python -m src.verificar_entorno`.
+
+---
+
+## Pruebas
+
+Todas las pruebas corren sin clave, sin red y sin Docker (los servicios externos se reemplazan por dobles):
+
+```bash
+python -m pytest -q
 ```
 
 | Tarea | Comando |
 |---|---|
-| Levantar la API con recarga automática | `uvicorn servicio.main:app --reload` |
 | Indexar el corpus (opcional: la primera consulta lo hace) | `python -m src.indexar_corpus` |
 | Actualizar un solo documento del índice | `python -m src.indexar_corpus --documento pts_gen_002_bloqueo.md` |
 | Consultar desde la terminal (flujo del Gate 2) | `python -m src.servicio_rag` |
-| Todas las pruebas (254, sin llamar a la API) | `python -m pytest -q` |
+| Todas las pruebas (sin llamar a la API) | `python -m pytest -q` |
+| Que el README no mienta (secciones, variables, comandos, rutas, puertos, versión) | `python verificar_readme.py` |
+| Fricciones del diario y secciones del README | `python contar_friccion.py --readme README.md` |
 | Pruebas parciales por componente y sus reglas | `python verificar_parciales.py` |
 | Comprobar que una prueba detecta un defecto | `python verificar_defectos.py ARCHIVO "TEXTO" "NUEVO" PRUEBA` |
 | Criterios de aceptación de la API | `python verificar_servicio.py` |
@@ -173,7 +219,8 @@ python -m src.verificar_entorno         # paquetes, clave (sin mostrarla), índi
 | Sondas de alucinación y su registro | `python registrar_alucinaciones.py --escribir` |
 | Matriz de riesgos y su evidencia ejecutada | `python riesgos.py --escribir` y `python verificar_riesgos.py` |
 
-`requirements.txt` tiene solo lo que el servicio usa al ejecutarse (es lo que entra a la imagen); `requirements-dev.txt` le suma pytest.
+
+`python probar_en_frio.py` clona el repositorio en una carpeta temporal y sigue este README al pie de la letra: instala, corre las pruebas, arranca la API y la consulta. Solo ve lo que está en un commit, así que se corre con todo guardado en git.
 
 ---
 
@@ -239,6 +286,18 @@ Todos los errores responden con la misma forma, `{"codigo", "mensaje", "campos"}
 
 ---
 
+## Decisiones técnicas
+
+- **Gemini 3.5 flash-lite y no 3.6-flash.** El plan gratuito de 3.6-flash da 20 consultas al día; flash-lite da 500, es unas 24 veces más barato y con RAG la precisión viene de los documentos, no del modelo (`docs/decision_arquitectura.md`).
+- **RAG y no fine-tuning.** El problema son hechos de la faena que cambian (procedimientos, normativa), no la forma de responder; no hay dataset para entrenar (`docs/decision_personalizacion.md`).
+- **Chroma local, chunks por sección y k=3.** Sin servidor ni cuenta extra; cortar por secciones evitó fragmentos que eran solo un título, y k=3 dio el mismo recall que 4 y 5 con menos tokens (`docs/decision_chunking.md`).
+- **El servicio solo responde con el prompt aprobado.** Un cambio de prompt sin evaluar y aprobar deja `POST /consultas` en 503 `prompt_no_aprobado`: la supervisión humana es un control, no una sugerencia (Gate 2).
+- **Fallar a la vista.** Sin clave, sin cuota o sin prompt aprobado, la API responde 503 con un código que dice cuál de los tres es, en vez de contestar algo sin avisar.
+- **Defensa en capas y fundamentación.** La pregunta, los documentos y la salida se revisan por separado, y una respuesta que no se apoya en los fragmentos se reemplaza por "sin información" (`docs/matriz_riesgos.md`). Los logs guardan largo y huella, nunca el texto.
+- **Dos contenedores.** La interfaz solo llama a la API: no tiene la clave ni acceso al modelo.
+
+---
+
 ## Resultados medidos
 
 | Qué | Resultado | Detalle |
@@ -283,17 +342,19 @@ Asistente-IA-Mineria/
 ├── src/                        # Flujo RAG y agente del Módulo 2 (lo usa servicio/logica.py)
 ├── corpus/                     # 8 documentos .md (4 PTS ficticios + 4 resúmenes de normativa)
 ├── prompts/                    # Versiones del prompt y la versión aprobada
-├── tests/                      # 254 pruebas con pytest (sin API); tests/parciales/: una suite por componente
+├── tests/                      # Pruebas con pytest (sin API); tests/parciales/: una suite por componente
 ├── docs/                       # Ficha, decisiones, evaluaciones, registros y matriz de riesgos
 ├── scripts/                    # Verificadores de la ficha de diseño (U3.1)
 ├── Dockerfile, .dockerignore   # Imagen de la API
 ├── compose.yaml                # API + interfaz, con volúmenes para el índice y los logs
 ├── .env.example                # Variables necesarias, sin valores secretos
-├── casos.py                    # Tabla de casos de la API (6 válidos, 12 inválidos)
-├── verificar_*.py, buscar_secretos.py, cliente_externo.py, registrar_pruebas.py
+├── casos.py, escenarios.py, matriz_pruebas.py   # Casos de la API, escenarios de punta a punta y Matriz de Pruebas
+├── ataques.py, alucinaciones.py, dobles.py, riesgos.py   # Batería de ataques, sondas, dobles y matriz de riesgos (U3.5)
+├── ejecutar_*.py, registrar_*.py, mirar.py, cliente_externo.py   # Ejecutan escenarios y generan los registros de docs/
+├── verificar_*.py, buscar_secretos.py, probar_en_frio.py   # Comprobaciones de cada entrega (ver Pruebas)
 ├── requirements.txt            # Dependencias de ejecución (entran a la imagen)
 ├── requirements-dev.txt        # + pytest
-└── main.py                     # Miniaplicación del Gate 1
+└── main.py                     # Miniaplicación de terminal del Gate 1 (no es el servicio: ese es servicio/main.py)
 ```
 
 ---
@@ -302,7 +363,7 @@ Asistente-IA-Mineria/
 
 | Problema | Causa probable | Solución |
 |---|---|---|
-| `Bind for 0.0.0.0:8000 failed: port is already allocated` o `address already in use` | Otro programa o contenedor usa el puerto (por ejemplo, `uvicorn` local). | Detenlo, o cambia el número de la izquierda en `ports` de `compose.yaml` (por ejemplo `8001:8000`) y usa esa dirección. Para ver qué lo usa: `netstat -ano \| findstr :8000` (Windows) o `lsof -i :8000`. |
+| `Bind for 0.0.0.0:8000 failed: port is already allocated` o `address already in use` (uvicorn lo dice después de "Application startup complete") | Otro programa o contenedor usa el puerto: por ejemplo, la solución en Docker sigue arriba y se arranca `uvicorn` local, o al revés. | Si es la solución en Docker: `docker compose down`. Si es otro programa: detenlo, o cambia el número de la izquierda en `ports` de `compose.yaml` (por ejemplo `8001:8000`) y usa esa dirección. Para ver qué lo usa: `netstat -ano \| findstr :8000` (Windows) o `lsof -i :8000`. |
 | `Cannot connect to the Docker daemon` / `failed to connect to the docker API` | Docker Desktop está cerrado. | Ábrelo, espera a que diga que está en ejecución y repite. |
 | `/salud` dice `"sin clave"` o `POST /consultas` responde 503 `modelo_no_configurado` | `GEMINI_API_KEY` vacía en `.env`, o se editó `.env` con los contenedores en marcha. | Completa la clave y recrea los contenedores: `docker compose up -d`. |
 | La interfaz responde 502 `api_no_disponible` | La API no está en marcha. | Revisa `docker compose ps` y `docker compose logs api`. |
@@ -312,7 +373,7 @@ Asistente-IA-Mineria/
 | `La API rechazó la clave` | API key mal copiada o vencida. | Cópiala de nuevo desde AI Studio, sin comillas ni espacios. |
 | `Índice listo: 0 chunks` o respuestas vacías | Se ejecutó desde otra carpeta o se borró `vectorstore/`. | Ejecuta siempre desde la raíz y corre `python -m src.indexar_corpus`. |
 | `pip install` falla con `WinError 32` | Otro programa (VS Code) usa archivos del entorno. | Cierra VS Code y las otras terminales, y repite. |
-| `No module named 'src'` | Se ejecutó `python src/archivo.py`. | Usa `python -m src.archivo` desde la raíz. |
+| `No module named 'src'` | Se ejecutó un módulo de `src/` como archivo (por ejemplo `python src/indexar_corpus.py`). | Ejecútalo como módulo desde la raíz: `python -m src.indexar_corpus`. |
 | PowerShell no deja activar el entorno | Política de ejecución de scripts. | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` |
 
 ---
@@ -330,15 +391,8 @@ Asistente-IA-Mineria/
 
 ---
 
-## Verificación cruzada
+## Verificación cruzada y prueba en frío
 
-El registro de la revisión del despliegue, hecha siguiendo solo este README desde un clon limpio, está en `docs/verificacion_cruzada.md`.
-
----
-
-## Registro del ensayo de instalación limpia (Gate 2)
-
-- **Fecha:** _AAAA-MM-DD_
-- **Procedimiento:** clonar en una carpeta nueva, crear un entorno virtual nuevo, `pip install -r requirements.txt`, crear `.env`, `python -m src.verificar_entorno`, `python -m pytest` y `python -m src.servicio_rag`, siguiendo solo este README.
-- **Hallazgos:** _(completar)_
-- **Resultado:** _(completar)_
+- La revisión del despliegue con Docker, hecha siguiendo solo este README desde un clon limpio, está en `docs/verificacion_cruzada.md`.
+- `python probar_en_frio.py` repite el camino sin Docker en un clon nuevo, leyendo los comandos de este mismo README (ver [Pruebas](#pruebas)).
+- Lo que este README cubre salió de seguir el proyecto con un README de seis líneas: `docs/diario_de_friccion.md`.

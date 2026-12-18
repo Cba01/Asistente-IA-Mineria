@@ -2,8 +2,8 @@
 
 Entrada: variables de entorno. Salida: entorno, si hay clave, y el error cuando falta.
 Doble: monkeypatch fija variables falsas y las deshace al terminar. Nunca se lee el entorno real:
-las pruebas que dependen de la ausencia de clave la borran explícitamente (también GOOGLE_API_KEY,
-que el servicio acepta como alternativa).
+las pruebas que dependen de la ausencia de clave la borran explícitamente. También se borra
+GOOGLE_API_KEY, que LangChain lee por su cuenta, para que una clave del equipo no cambie el resultado.
 """
 import pytest
 
@@ -54,3 +54,9 @@ def test_contrato_bool_y_el_error_nunca_trae_el_valor(sin_clave, monkeypatch):
     with pytest.raises(config.ModeloNoConfigurado) as error:
         config.exigir_modelo()
     assert "clave-de-prueba" not in str(error.value)
+
+
+def test_solo_gemini_api_key_cuenta_como_clave(sin_clave, monkeypatch):
+    """GOOGLE_API_KEY ya no se acepta: el único nombre documentado es GEMINI_API_KEY."""
+    monkeypatch.setenv("GOOGLE_API_KEY", "clave-de-prueba")
+    assert config.modelo_configurado() is False
