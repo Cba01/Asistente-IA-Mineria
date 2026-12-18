@@ -4,7 +4,7 @@ Servicio que responde consultas de seguridad para faenas mineras en Chile usando
 
 Se usa por una **API FastAPI** (con documentación interactiva) o por una **interfaz web mínima**, y todo se levanta con **Docker Compose**.
 
-La API tiene cuatro operaciones, documentadas en http://127.0.0.1:8000/docs cuando el servicio está arriba:
+La API tiene cuatro operaciones. La referencia completa, con una petición y la respuesta real de cada caso (también los errores), está en `docs/api.md`; con el servicio arriba, también en http://127.0.0.1:8000/docs.
 
 - `GET /salud`: dice si el servicio está listo y si tiene la clave de Gemini (`"configurado"` o `"sin clave"`), sin mostrarla.
 - `POST /consultas`: recibe `{"pregunta": "..."}` (de 3 a 1000 caracteres, con la cabecera `Content-Type: application/json`) y devuelve `{"respuesta", "fuentes", "trace_id"}`. Es la única que necesita la clave de Gemini.
@@ -206,6 +206,7 @@ python -m pytest -q
 | Consultar desde la terminal (flujo del Gate 2) | `python -m src.servicio_rag` |
 | Todas las pruebas (sin llamar a la API) | `python -m pytest -q` |
 | Que el README no mienta (secciones, variables, comandos, rutas, puertos, versión) | `python verificar_readme.py` |
+| Regenerar la referencia de la API, o comprobar que está al día | `python generar_api_md.py` (`--comprobar`) |
 | Fricciones del diario y secciones del README | `python contar_friccion.py --readme README.md` |
 | Pruebas parciales por componente y sus reglas | `python verificar_parciales.py` |
 | Comprobar que una prueba detecta un defecto | `python verificar_defectos.py ARCHIVO "TEXTO" "NUEVO" PRUEBA` |
@@ -288,13 +289,16 @@ Todos los errores responden con la misma forma, `{"codigo", "mensaje", "campos"}
 
 ## Decisiones técnicas
 
-- **Gemini 3.5 flash-lite y no 3.6-flash.** El plan gratuito de 3.6-flash da 20 consultas al día; flash-lite da 500, es unas 24 veces más barato y con RAG la precisión viene de los documentos, no del modelo (`docs/decision_arquitectura.md`).
-- **RAG y no fine-tuning.** El problema son hechos de la faena que cambian (procedimientos, normativa), no la forma de responder; no hay dataset para entrenar (`docs/decision_personalizacion.md`).
-- **Chroma local, chunks por sección y k=3.** Sin servidor ni cuenta extra; cortar por secciones evitó fragmentos que eran solo un título, y k=3 dio el mismo recall que 4 y 5 con menos tokens (`docs/decision_chunking.md`).
-- **El servicio solo responde con el prompt aprobado.** Un cambio de prompt sin evaluar y aprobar deja `POST /consultas` en 503 `prompt_no_aprobado`: la supervisión humana es un control, no una sugerencia (Gate 2).
-- **Fallar a la vista.** Sin clave, sin cuota o sin prompt aprobado, la API responde 503 con un código que dice cuál de los tres es, en vez de contestar algo sin avisar.
-- **Defensa en capas y fundamentación.** La pregunta, los documentos y la salida se revisan por separado, y una respuesta que no se apoya en los fragmentos se reemplaza por "sin información" (`docs/matriz_riesgos.md`). Los logs guardan largo y huella, nunca el texto.
-- **Dos contenedores.** La interfaz solo llama a la API: no tiene la clave ni acceso al modelo.
+El detalle de cada una, con el contexto, las alternativas descartadas y lo que cuesta, está en `docs/decisiones.md`.
+
+- **Gemini 3.5 flash-lite (D-02).** Reemplazó a 3.6-flash (D-01), que daba 20 consultas al día; con RAG la precisión viene de los documentos, no del modelo.
+- **RAG y no fine-tuning (D-03).** El problema son hechos de la faena que cambian, no la forma de responder.
+- **Chroma local, fragmentos por sección y k=3 (D-04).** Sin servidor ni cuenta extra; k=3 dio el mismo recall que 4 y 5 con menos tokens.
+- **Solo responde con el prompt aprobado (D-05).** Un cambio de prompt sin evaluar y aprobar deja `POST /consultas` en 503 `prompt_no_aprobado`.
+- **Un contrato en cada borde y fallar a la vista (D-06).** Errores con la misma forma, sin repetir la entrada, y un 503 que dice si falta la clave, la cuota o la aprobación.
+- **Defensa en capas y fundamentación (D-07).** Se revisan la pregunta, los documentos y la salida, y una respuesta sin respaldo se reemplaza por "sin información".
+- **Dos contenedores (D-08).** La interfaz solo llama a la API: no tiene la clave ni acceso al modelo.
+- **Referencia de la API generada (D-09).** `docs/api.md` sale de ejecutar ejemplos contra el servicio, y `python generar_api_md.py --comprobar` avisa si quedó vieja.
 
 ---
 
@@ -317,6 +321,10 @@ Todos los errores responden con la misma forma, `{"codigo", "mensaje", "campos"}
 | `docs/decision_arquitectura.md` | Elección del modelo (3.6-flash → 3.5-flash-lite) |
 | `docs/decision_chunking.md` | Estrategia de chunking (por secciones, 500/80) y elección de k=3 |
 | `docs/decision_personalizacion.md` | RAG frente a fine-tuning y PEFT, con evidencia |
+| `docs/api.md` | Referencia de la API generada: cada operación con peticiones y respuestas reales (U3.6) |
+| `docs/decisiones.md` | Decisiones de arquitectura con contexto, alternativas descartadas y costo (U3.6) |
+| `docs/limitaciones.md` | Limitaciones con su origen, riesgo, efecto y decisión (U3.6) |
+| `docs/diario_de_friccion.md` | Lo que faltaba al seguir el proyecto con un README de seis líneas (U3.6) |
 | `docs/matriz_riesgos.md` | Matriz de riesgos de la API: 12 riesgos con evidencia ejecutable, estado y riesgo residual (U3.5) |
 | `docs/registro_alucinaciones.md` | Sondas de alucinación, la regla que las ve y la decisión sobre las que escapan (U3.5) |
 | `docs/matriz_pruebas.md` | Matriz de Pruebas: escenarios válidos, inválidos y de borde con su resultado (U3.5) |
@@ -380,13 +388,18 @@ Asistente-IA-Mineria/
 
 ## Limitaciones conocidas
 
-- El corpus no cubre 6 de 20 preguntas de prueba del Módulo 2 (AST, PTS, barbiquejo, cinturón frente a arnés, izaje, correas inclinadas): faltan 4 documentos.
-- Los filtros de inyección leen palabras: una orden disfrazada (con guiones, por ejemplo) pasa. Si además pide citar [1], pasa también la fundamentación (ataque A-08, riesgo R-01).
-- La fundamentación no ve una afirmación agregada sin cifras ("el vigía puede entrar a rescatar") ni una cifra escrita con letras: se revisa una muestra semanal a mano (H-04 y H-05, riesgo R-06).
-- `/trabajadores/{codigo}/certificaciones` no pide identificarse: los datos son ficticios y el servicio corre en el equipo local (MP-10, riesgo R-09 aceptado).
-- El agente de la U2.4 llegó a responder "puedes intervenirlo" mirando solo el estado del equipo. Está mitigado con el prompt y una revisión en código (`revisar_autorizacion`), pero un modelo podría autorizar con una frase que los patrones no reconocen: la autorización real siempre la da el supervisor.
-- La memoria del agente usa clases marcadas como obsoletas en LangChain 2.0 (migrar a LangGraph).
-- La aprobación del grafo usa `InMemorySaver`: una aprobación pendiente no sobrevive a un reinicio.
+Cada una está en `docs/limitaciones.md`, con dónde se descubrió, el riesgo que la cubre, su efecto y lo que se decidió.
+
+- **LIM-01. Una orden disfrazada que además pide citar pasa las defensas** (ataque A-08). Se revisan los logs cada semana.
+- **LIM-02. No detecta una afirmación agregada sin cifras** a una respuesta correcta, como "el vigía puede entrar a rescatar" (sonda H-04).
+- **LIM-03. No detecta cifras escritas con letras** (sonda H-05). LIM-02 y LIM-03 se revisan a mano con una muestra semanal.
+- **LIM-04. Las certificaciones no piden identificarse** (escenario MP-10): los datos son ficticios y el servicio corre en el equipo local.
+
+Otras limitaciones, de piezas que la API no expone o que vienen del Módulo 2:
+
+- El corpus no cubre izaje, AST ni correas inclinadas: esas preguntas reciben la frase de "sin información" (D-03).
+- El agente de la U2.4 llegó a responder "puedes intervenirlo"; está mitigado con el prompt y `revisar_autorizacion`, pero la autorización real siempre la da el supervisor.
+- La memoria del agente usa clases obsoletas en LangChain 2.0, y la aprobación del grafo usa `InMemorySaver`: una aprobación pendiente no sobrevive a un reinicio.
 - La interfaz web no guarda historial ni tiene usuarios (RF-06 quedó fuera de alcance).
 
 ---
