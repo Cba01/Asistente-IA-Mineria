@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-17 23:57:43 |
-| Commit del código | 587cdbb (sin cambios) |
+| Fecha (UTC) | 2026-12-18 00:51:15 |
+| Commit del código | 34f878a (sin cambios) |
 | Prompt activo | 341bbaa1ad80 |
 | Python | 3.13.5 |
 | Imágenes | asistente-minero/api:0.3 (healthy), asistente-minero/interfaz:0.1 (healthy) |
@@ -25,8 +25,8 @@
 ## Resultados
 
 - Escenarios: 24 de 24 cumplidos (por la interfaz).
-- Pruebas automáticas: 217 pasan, 0 fallan.
-- Ajustes: 3 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
+- Pruebas automáticas: 254 pasan, 0 fallan.
+- Ajustes: 4 iteraciones, 4 conservadas (ver docs/bitacora_ajustes.md).
 - Reintentos del ejecutor (corte de conexión o cuota): ninguno.
 
 | Escenario | Categoría | Resultado |
